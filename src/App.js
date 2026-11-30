@@ -131,7 +131,7 @@ function App() {
               <Route path="/our-approach" element={<Navigate to="/sama-saathi" replace />} />
               <Route path="/labs" element={<AiLabs />} />
               <Route path="/giving" element={<GivingBack />} />
-              <Route path="/first-laptop" element={<FirstLaptop />} />
+              <Route path="/first-laptop" element={<Navigate to="/giving" replace />} />
               <Route path="/bfg" element={<BuildForGood />} />
               <Route path="/build-for-good" element={<BuildForGood />} />
               <Route path="/ourteam" element={<EditorialTeam />} />

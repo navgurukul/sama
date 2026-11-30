@@ -113,7 +113,7 @@ export default function GivingBack() {
       <h2 className="display h2 mt-s">First Laptop, <em>Next Builder.</em></h2>
       <p className="lede mt-m">Every founder started somewhere, often on a borrowed or second-hand machine. We are inviting India’s startup founders to share the story of their first laptop, and to help put 400 refurbished MacBooks in the hands of the next generation of builders.</p>
       <div style={{ marginTop: '20px' }}><span className="status">Launching soon</span></div>
-      <div className="btn-row mt-l"><Link className="bracket bracket--paper" to="/first-laptop">See the campaign <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link></div>
+      {/* <div className="btn-row mt-l"><Link className="bracket bracket--paper" to="/first-laptop">See the campaign <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link></div> */}
     </div>
   </div>
 </section>

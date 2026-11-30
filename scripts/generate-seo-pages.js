@@ -275,14 +275,6 @@ const routes = [
     subtext: "Engage your workforce and empower community learning through corporate device refurbishment and hackathons."
   },
   {
-    path: "/first-laptop",
-    title: "First Laptop, Next Builder | Sama",
-    description: "Support young innovators and grassroots software builders with their very first laptop for real-world impact.",
-    canonical: `${BASE_URL}/first-laptop`,
-    heading: "First Laptop, Next Builder",
-    subtext: "Turning personal agency and ambition into technology solutions for India's underserved communities."
-  },
-  {
     path: "/bfg",
     title: "Build for Good 2026 | Sama",
     description: "India's annual social-tech hackathon powering grassroots solutions on refurbished hardware.",
@@ -352,6 +344,7 @@ const redirects = [
   { from: "/our-government", to: `${BASE_URL}/contact`, label: "Contact Sama" },
   { from: "/ourgoverment", to: `${BASE_URL}/contact`, label: "Contact Sama" },
   { from: "/communitypartners", to: `${BASE_URL}/contact`, label: "Contact Sama" },
+  { from: "/first-laptop", to: `${BASE_URL}/giving`, label: "Giving Back | Sama Digital Foundation" },
 ];
 
 function generateSeoPages() {
