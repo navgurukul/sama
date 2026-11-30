@@ -9,7 +9,7 @@ export default function EditorialHeader() {
 
   const isHome = currentPath === '/';
   const isInitiatives = currentPath.startsWith('/initiatives') || currentPath.startsWith('/sama-saathi') || currentPath.startsWith('/labs');
-  const isGiving = currentPath.startsWith('/giving') || currentPath.startsWith('/first-laptop') || currentPath.startsWith('/bfg');
+  const isGiving = currentPath.startsWith('/giving') || currentPath.startsWith('/bfg');
   const isTeam = currentPath.startsWith('/ourteam') || currentPath.startsWith('/team');
   const isComms = currentPath.startsWith('/communications') || currentPath.startsWith('/comms') || currentPath.startsWith('/blog');
   const isContact = currentPath.startsWith('/contact');
@@ -129,7 +129,7 @@ export default function EditorialHeader() {
               </div>
               <div className={`menu ${expandedSubmenu === 'giving' ? 'expanded' : 'collapsed'}`}>
                 <Link to="/giving#employee" onClick={closeMenu}>Employee giving</Link>
-                <Link to="/first-laptop" onClick={closeMenu}>First Laptop, Next Builder</Link>
+                {/* <Link to="/first-laptop" onClick={closeMenu}>First Laptop, Next Builder</Link> */}
                 <Link to="/bfg" onClick={closeMenu}>Build for Good hackathon</Link>
               </div>
             </div>
