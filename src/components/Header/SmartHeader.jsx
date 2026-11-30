@@ -49,7 +49,7 @@ export default function SmartHeader() {
   const path = (location.pathname || '').toLowerCase();
 
   // Hide header completely on direct partner pages like Sama Quarterly
-  if (path.startsWith('/sama-quarterly')) {
+  if (path.startsWith('/sama-quarterly') || path.startsWith('/onboarding')) {
     return null;
   }
 

@@ -32,6 +32,7 @@ import './App.css';
 
 // Lazy-load heavy internal operational dashboards & admin tools on demand
 const DashboardPage = lazy(() => import('./Dashboard'));
+const OnboardingJourney = lazy(() => import('./Pages/Onboarding/OnboardingJourney'));
 const MacRearch = lazy(() => import('./Pages/LaptopTagging'));
 const DataAssignmentForm = lazy(() => import('./Pages/LaptopData/LaptopData'));
 const LaptopInventory = lazy(() => import('./Pages/LaptopData/index'));
@@ -149,6 +150,12 @@ function App() {
               <Route path="/statutory-disclosures" element={<EditorialCorporate />} />
               <Route path="/about" element={<Navigate to="/" replace />} />
               <Route path="/sama-quarterly" element={<SamaQuarterly />} />
+              {/* Private: new-joinee onboarding journey (Sama staff only: ops + admin) */}
+              <Route path="/onboarding" element={
+                <PrivateRoute reqired={'ops'}>
+                  <OnboardingJourney />
+                </PrivateRoute>
+              } />
               <Route path="/ngoregistration/:donorId" element={<EditorialNgoRegistration />} />
               <Route path='/ngoregistration' element={<EditorialNgoRegistration />} />
               <Route path="/login" element={<EditorialLogin />} />

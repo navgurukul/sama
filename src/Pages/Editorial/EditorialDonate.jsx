@@ -8,7 +8,7 @@ export default function EditorialDonate() {
   useReveal();
 
   const formRef = useRef(null);
-  const [formType, setFormType] = useState('give_individual'); // 'give_individual', 'give_corporate', 'need_individual', 'financial_volunteer'
+  const [formType, setFormType] = useState('give_corporate'); // 'give_corporate', 'give_individual', 'need_individual', 'financial_volunteer'
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -132,16 +132,16 @@ export default function EditorialDonate() {
       if (!formData.designation.trim()) errs.designation = 'Work role / designation is required.';
     }
 
-    if (formType === 'need_individual') {
-      if (!formData.educationCourse.trim()) errs.educationCourse = 'Please specify your education or course.';
-      if (!formData.purpose.trim()) errs.purpose = 'Please describe why you need a laptop.';
-    }
-
     return errs;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (formType === 'need_individual') {
+      setServerError('Individual laptop applications are upcoming and currently paused. Form submissions are not accepted at this time.');
+      return;
+    }
+
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -317,7 +317,7 @@ export default function EditorialDonate() {
           </div>
 
           <div className="ways" id="need" style={{ marginTop: '26px' }}>
-            {/* Card 3: Need Individual */}
+            {/* Card 3: Need Individual (Upcoming / Paused) */}
             <div className="way way--need reveal">
               <span className="ico">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B6EA5" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -325,9 +325,32 @@ export default function EditorialDonate() {
                   <path d="M5 20c1.2-4 4-6 7-6s5.8 2 7 6" />
                 </svg>
               </span>
-              <span className="eyebrow" style={{ color: '#3B6EA5' }}>Need · Individual</span>
+              <span className="eyebrow" style={{ color: '#3B6EA5', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                Need · Individual
+                <span style={{
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  letterSpacing: '0.04em',
+                  textTransform: 'uppercase',
+                  background: '#FEF3C7',
+                  color: '#92400E',
+                  padding: '2px 8px',
+                  borderRadius: '12px'
+                }}>
+                  Upcoming
+                </span>
+              </span>
               <h3>Request individual access</h3>
               <p>Are you preparing for a career-defining exam, launching a local enterprise, or building your technical skills without access to a computer? Share your requirements with us to see how we can help.</p>
+              <div style={{
+                fontSize: '13px',
+                color: '#64748B',
+                fontStyle: 'italic',
+                marginBottom: '16px',
+                lineHeight: 1.5
+              }}>
+                * Upcoming · Not started yet. Launch details will be shared on our website once available. We respectfully request that personal device queries are not sent via email.
+              </div>
               <button
                 type="button"
                 className="bracket bracket--solid"
@@ -347,10 +370,10 @@ export default function EditorialDonate() {
                 </svg>
               </span>
               <span className="eyebrow" style={{ color: '#3B6EA5' }}>Need · Organisation</span>
-              <h3>Equip an institution or lab</h3>
-              <p>Are you running a school, vocational skilling centre or grassroots non-profit in need of hardware? Partner with Sama to bring quality refurbished laptops and digital infrastructure to the learners you support.</p>
+              <h3>Equip a school or NGO lab</h3>
+              <p>Are you running an educational institution, vocational skilling centre, or registered non-profit? Partner with Sama to receive refurbished laptop batches for the learners you serve.</p>
               <Link className="bracket bracket--solid" to="/ngoregistration">
-                Request laptops for your organisation <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                Apply for Institutional Laptops <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </Link>
             </div>
           </div>
@@ -408,18 +431,6 @@ export default function EditorialDonate() {
                   <div className="donate-tabs-grid" role="tablist" aria-label="Select contribution type">
                     {[
                       {
-                        id: 'give_individual',
-                        title: 'Donate a Laptop',
-                        sub: 'Individual · 1+ devices',
-                        icon: (
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-                            <line x1="8" y1="21" x2="16" y2="21" />
-                            <line x1="12" y1="17" x2="12" y2="21" />
-                          </svg>
-                        ),
-                      },
-                      {
                         id: 'give_corporate',
                         title: 'Corporate Fleet',
                         sub: 'Company · 10+ devices',
@@ -438,9 +449,22 @@ export default function EditorialDonate() {
                         ),
                       },
                       {
+                        id: 'give_individual',
+                        title: 'Donate a Laptop',
+                        sub: 'Individual · 1+ devices',
+                        icon: (
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                            <line x1="8" y1="21" x2="16" y2="21" />
+                            <line x1="12" y1="17" x2="12" y2="21" />
+                          </svg>
+                        ),
+                      },
+                      {
                         id: 'need_individual',
                         title: 'Request a Laptop',
                         sub: 'Learner · Skilling & education',
+                        badge: 'Upcoming',
                         icon: (
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
@@ -475,7 +499,24 @@ export default function EditorialDonate() {
                             {tab.icon}
                           </div>
                           <div>
-                            <div className="donate-tab-title">{tab.title}</div>
+                            <div className="donate-tab-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              {tab.title}
+                              {tab.badge && (
+                                <span style={{
+                                  fontSize: '10px',
+                                  fontWeight: 600,
+                                  padding: '1px 6px',
+                                  borderRadius: '8px',
+                                  background: '#FEF3C7',
+                                  color: '#92400E',
+                                  textTransform: 'uppercase',
+                                  letterSpacing: '0.02em',
+                                  lineHeight: 1.4
+                                }}>
+                                  {tab.badge}
+                                </span>
+                              )}
+                            </div>
                             <div className="donate-tab-sub">{tab.sub}</div>
                           </div>
                         </button>
@@ -483,6 +524,81 @@ export default function EditorialDonate() {
                     })}
                   </div>
 
+                  {formType === 'need_individual' ? (
+                    <div className="donate-institutional-advisory" style={{
+                      background: '#F8FAFC',
+                      border: '1px solid #E2E8F0',
+                      borderLeft: '4px solid #3B6EA5',
+                      borderRadius: '8px',
+                      padding: '36px 28px',
+                      textAlign: 'center',
+                      margin: '24px 0 16px'
+                    }}>
+                      <div style={{
+                        width: '56px',
+                        height: '56px',
+                        borderRadius: '50%',
+                        background: '#EFF6FF',
+                        color: '#3B6EA5',
+                        display: 'grid',
+                        placeItems: 'center',
+                        margin: '0 auto 16px'
+                      }}>
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                        </svg>
+                      </div>
+
+                      <div style={{ marginBottom: '16px' }}>
+                        <span style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          background: '#FEF3C7',
+                          color: '#92400E',
+                          padding: '4px 14px',
+                          borderRadius: '16px',
+                          fontSize: '11.5px',
+                          fontWeight: 600,
+                          letterSpacing: '0.04em',
+                          textTransform: 'uppercase'
+                        }}>
+                          Upcoming
+                        </span>
+                      </div>
+
+                      <h3 style={{ fontSize: '22px', color: '#1E293B', fontFamily: 'var(--serif)', marginBottom: '12px' }}>
+                        Individual Laptop Program (Upcoming)
+                      </h3>
+
+                      <p style={{ fontSize: '15.5px', color: '#475569', lineHeight: 1.6, maxWidth: '620px', margin: '0 auto 20px' }}>
+                        We have not started accepting direct individual learner applications yet. Direct device requests are currently paused while our distribution and support pipeline is being established.
+                      </p>
+
+                      <div style={{
+                        background: '#FFFFFF',
+                        border: '1px solid #CBD5E1',
+                        borderRadius: '8px',
+                        padding: '18px 22px',
+                        fontSize: '14px',
+                        color: '#334155',
+                        maxWidth: '620px',
+                        margin: '0 auto',
+                        textAlign: 'left',
+                        lineHeight: 1.6
+                      }}>
+                        <strong style={{ color: '#0F172A' }}>Notice for Students &amp; Individual Learners:</strong>
+                        <div style={{ marginTop: '6px' }}>
+                          Form submissions for individual laptop requests are paused at this time, and we are not accepting personal applications via this portal or email. Please do not submit requests or email operations at this time.
+                        </div>
+                        <div style={{ marginTop: '8px', color: '#64748B' }}>
+                          If you attend a school or are enrolled with a registered grassroots NGO, please invite your institution to apply for a batch allocation for their computer lab.
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
                   {serverError && (
                     <div style={{ background: '#FDF2F2', border: '1px solid #F8B4B4', color: '#9B1C1C', padding: '12px 16px', borderRadius: '10px', marginBottom: '24px', fontSize: '14.5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
@@ -894,109 +1010,6 @@ export default function EditorialDonate() {
                       </>
                     )}
 
-                    {/* Option C: Need Individual */}
-                    {formType === 'need_individual' && (
-                      <>
-                        <div className="donate-context-header">
-                          <div className="donate-context-badge">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                              <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                            </svg>
-                          </div>
-                          <div>
-                            <h4>Learner Application Details</h4>
-                            <span>Tell us about your educational background and technical goals</span>
-                          </div>
-                        </div>
-
-                        <div className="donate-field">
-                          <label>
-                            <span>I am applying as a:</span>
-                          </label>
-                          <div className="donate-chips-wrap">
-                            {['Student', 'Job Seeker', 'Competitive Exam Aspirant', 'Upskilling'].map((cat) => {
-                              const isSelected = formData.applicantCategory === cat;
-                              return (
-                                <button
-                                  key={cat}
-                                  type="button"
-                                  className={`donate-chip-btn ${isSelected ? 'is-selected' : ''}`}
-                                  onClick={() => handleChipSelect('applicantCategory', cat)}
-                                >
-                                  <span className="donate-chip-dot">
-                                    <span className="donate-chip-dot-inner" />
-                                  </span>
-                                  {cat}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        <div className="donate-fields-grid" style={{ marginBottom: 0 }}>
-                          <div className="donate-field">
-                            <label htmlFor="donate-educationCourse">
-                              <span>Current Education / Course <span className="req">*</span></span>
-                            </label>
-                            <input
-                              id="donate-educationCourse"
-                              type="text"
-                              name="educationCourse"
-                              value={formData.educationCourse}
-                              onChange={handleChange}
-                              placeholder="e.g. 12th Standard, BCA 2nd Year, UPSC Prep"
-                              className={`donate-input ${errors.educationCourse ? 'has-error' : ''}`}
-                            />
-                            {errors.educationCourse && (
-                              <span className="donate-field-err">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
-                                {errors.educationCourse}
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="donate-field">
-                            <label htmlFor="donate-familyIncome">
-                              <span>Annual Family Income:</span>
-                            </label>
-                            <select
-                              id="donate-familyIncome"
-                              name="familyIncome"
-                              value={formData.familyIncome}
-                              onChange={handleChange}
-                              className="donate-select"
-                            >
-                              <option value="Under ₹1.5 Lakhs">Under ₹1.5 Lakhs</option>
-                              <option value="₹1.5L - ₹3 Lakhs">₹1.5L to ₹3 Lakhs</option>
-                              <option value="₹3L - ₹5 Lakhs">₹3L to ₹5 Lakhs</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        <div className="donate-field">
-                          <label htmlFor="donate-purpose">
-                            <span>Primary Purpose / Why do you need a laptop? <span className="req">*</span></span>
-                          </label>
-                          <input
-                            id="donate-purpose"
-                            type="text"
-                            name="purpose"
-                            value={formData.purpose}
-                            onChange={handleChange}
-                            placeholder="e.g. Online classes, Python programming, civil services exam preparation"
-                            className={`donate-input ${errors.purpose ? 'has-error' : ''}`}
-                          />
-                          {errors.purpose && (
-                            <span className="donate-field-err">
-                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
-                              {errors.purpose}
-                            </span>
-                          )}
-                        </div>
-                      </>
-                    )}
-
                     {/* Option D: Financial / Volunteer */}
                     {formType === 'financial_volunteer' && (
                       <>
@@ -1123,9 +1136,8 @@ export default function EditorialDonate() {
                         </>
                       ) : (
                         <>
-                          {formType === 'give_individual' && 'Submit Laptop Donation Details'}
                           {formType === 'give_corporate' && 'Submit Corporate Fleet Inquiry'}
-                          {formType === 'need_individual' && 'Submit Laptop Request Application'}
+                          {formType === 'give_individual' && 'Submit Laptop Donation Details'}
                           {formType === 'financial_volunteer' && 'Submit Support Inquiry'}
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                             <line x1="5" y1="12" x2="19" y2="12" />
@@ -1135,6 +1147,8 @@ export default function EditorialDonate() {
                       )}
                     </button>
                   </div>
+                  </>
+                )}
                 </form>
               ) : (
                 /* Success Confirmation Card */
