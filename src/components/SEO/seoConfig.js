@@ -186,7 +186,7 @@ export const seoRoutes = {
   contact: {
     title: "Contact Us | Sama Digital Foundation",
     description:
-      "Connect with Sama to donate laptops, bring a Renew Desk to your office, become a Sama Saathi, or explore corporate partnerships.",
+      "Connect with Sama to donate corporate laptops, bring a Renew Desk to your office, or explore institutional non-profit partnerships.",
     canonical: `${BASE_URL}/contact`,
     ogType: "website"
   },

@@ -49,11 +49,11 @@ const routes = [
     path: "/donate",
     title: "Donate Used Laptops & E-Waste | Sama Digital Foundation",
     description:
-      "Donate retired company laptops, pre-owned devices, or request laptops for education. Certified data erasure and pan-India logistics by Sama Digital Foundation.",
+      "Donate retired corporate laptops, desktops, and enterprise IT assets. Certified data sanitization, Form CSR-1 compliance, and pan-India logistics by Sama Digital Foundation.",
     canonical: `${BASE_URL}/donate`,
     heading: "Donate a Laptop | Join the Digital Inclusion Movement",
     subtext:
-      "Whether you are a corporation looking to offboard IT assets seamlessly, an individual giving a pre-owned device a second life, or an institution driving digital literacy, there is a place for you in our ecosystem. Help us close the hardware divide.",
+      "Partner with Sama to repurpose enterprise IT hardware into high-impact digital learning labs for schools and grassroots NGOs across India. Certified data sanitization and CSR-1 compliance.",
     faqs: [
       {
         question: "What devices does Sama accept for donation?",
@@ -70,6 +70,10 @@ const routes = [
       {
         question: "Who receives the refurbished laptops?",
         answer: "Refurbished laptops are deployed to verified grassroots NGOs, government schools, and community digital learning centres supporting underserved girls and youth."
+      },
+      {
+        question: "Can individual students apply for a laptop directly?",
+        answer: "No. To ensure continuous learning, technical support, and responsible device stewardship, Sama deploys refurbished laptops exclusively in institutional batches to verified grassroots NGOs, schools, and educational non-profits. We do not distribute devices directly to individual applicants."
       }
     ],
     schema: {
@@ -305,10 +309,10 @@ const routes = [
   {
     path: "/contact",
     title: "Contact Us | Sama Digital Foundation",
-    description: "Get in touch with Sama Digital Foundation to donate laptops, explore corporate CSR partnerships, or start a Kendra.",
+    description: "Connect with Sama Digital Foundation for corporate laptop donations, IT asset CSR partnerships, and registered NGO learning initiatives.",
     canonical: `${BASE_URL}/contact`,
     heading: "Contact Sama Digital Foundation",
-    subtext: "Reach our operations team at operations@thesama.in or submit a partnership inquiry."
+    subtext: "Connect with our team for corporate CSR partnerships, IT asset offboarding, and institutional non-profit collaborations."
   },
   {
     path: "/blog/beyond-connectivity",

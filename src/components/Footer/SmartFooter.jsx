@@ -47,7 +47,7 @@ export default function SmartFooter() {
   const path = (location.pathname || '').toLowerCase();
 
   // Hide footer completely on direct partner pages like Sama Quarterly
-  if (path.startsWith('/sama-quarterly')) {
+  if (path.startsWith('/sama-quarterly') || path.startsWith('/onboarding')) {
     return null;
   }
 

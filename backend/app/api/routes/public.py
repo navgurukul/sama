@@ -114,18 +114,14 @@ def public_contribute(payload: dict):
         is_need_individual = (form_type == "need_individual")
         is_financial = (form_type == "financial_volunteer")
 
-        # Sanitize data to avoid cross-pollination between donation and request forms
+        # Direct individual applications are paused / upcoming
         if is_need_individual:
-            num_laptops = 0
-            device_condition = ""
-            device_brand = ""
-            device_age = ""
-            pickup_address = ""
-            decommission_timeline = ""
-            data_wiping_needed = False
-            company_name = ""
-            designation = ""
-        elif is_give_individual:
+            return {
+                "status": "paused",
+                "message": "Individual laptop applications are upcoming and currently paused. Direct submissions are not accepted at this time."
+            }
+
+        # Sanitize data to avoid cross-pollination between donation and request forms
             company_name = ""
             designation = ""
             decommission_timeline = ""

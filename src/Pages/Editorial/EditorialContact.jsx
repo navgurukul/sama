@@ -9,7 +9,7 @@ export default function EditorialContact() {
   const location = useLocation();
 
   const [formData, setFormData] = useState({
-    topic: 'I want to become a Sama Saathi',
+    topic: 'Corporate partnership',
     name: '',
     phone: '',
     email: '',
@@ -69,6 +69,9 @@ export default function EditorialContact() {
 
   const validate = () => {
     const errs = {};
+    if (formData.topic === 'Student laptop request') {
+      errs.topic = 'Direct individual student requests cannot be accepted. Please refer to the notice above.';
+    }
     if (!formData.name.trim()) errs.name = 'Your name is required.';
     if (!formData.email.trim()) {
       errs.email = 'Email address is required.';
@@ -162,21 +165,79 @@ export default function EditorialContact() {
 
       {/* Contact Grid Section */}
       <section className="sec" id="connect">
-        <div className="wrap contact-grid">
+        <div className="wrap">
+          {/* Institutional Partner Notice */}
+          <div className="reveal" style={{
+            background: '#F0F4EF',
+            border: '1px solid #D8E2D6',
+            borderLeft: '4px solid #5C785A',
+            padding: '16px 20px',
+            borderRadius: '8px',
+            marginBottom: '32px',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '14px'
+          }}>
+            <div style={{ color: '#5C785A', flexShrink: 0, marginTop: '2px' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+            </div>
+            <div>
+              <h3 style={{ margin: '0 0 4px 0', fontSize: '15px', fontWeight: '700', color: '#2F3E2E', fontFamily: 'inherit' }}>
+                Institutional Partnerships &amp; Laptop Allocations
+              </h3>
+              <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.55, color: '#4A5568' }}>
+                Sama Digital Foundation works strictly through institutional models—partnering with corporate CSR donors, verified grassroots NGOs, and government schools. <strong>Please note that Sama does not distribute laptops directly to individual applicants or students.</strong> For institutional collaborations, corporate offboarding, or community models, please submit an inquiry below.
+              </p>
+            </div>
+          </div>
+
+          <div className="contact-grid">
           {!isSubmitted ? (
             <form className="contact-form reveal" id="contact-form" data-analytics-form="contact" onSubmit={handleSubmit} noValidate>
               <label>
                 <span>I am reaching out about</span>
                 <select name="topic" id="cf-topic" value={formData.topic} onChange={handleChange}>
-                  <option value="I want to become a Sama Saathi">I want to become a Sama Saathi</option>
+                  <option value="Corporate partnership">Corporate partnership &amp; CSR offboarding</option>
+                  <option value="Donating laptops">Donating retired laptops &amp; IT assets</option>
+                  <option value="Renew Desk at our office">Renew Desk at our workplace</option>
+                  <option value="Grassroots NGO partnership">Grassroots NGO &amp; School collaboration</option>
                   <option value="Bringing the Saathi model to my community">Bringing the Saathi model to my community</option>
-                  <option value="Donating laptops">Donating laptops</option>
-                  <option value="Corporate partnership">Corporate partnership</option>
-                  <option value="Renew Desk at our office">Renew Desk at our office</option>
-                  <option value="Mentoring">Mentoring</option>
+                  <option value="I want to become a Sama Saathi">I want to become a Sama Saathi</option>
+                  <option value="Mentoring">Mentoring &amp; volunteering</option>
+                  <option value="Student laptop request">Student / Individual laptop request (Not accepted)</option>
                   <option value="Something else">Something else</option>
                 </select>
               </label>
+
+              {formData.topic === 'Student laptop request' && (
+                <div style={{
+                  background: '#FFFBEB',
+                  border: '1px solid #FCD34D',
+                  borderLeft: '4px solid #D97706',
+                  borderRadius: '6px',
+                  padding: '14px 16px',
+                  marginTop: '10px',
+                  marginBottom: '16px',
+                  fontSize: '13.5px',
+                  lineHeight: 1.55,
+                  color: '#92400E'
+                }}>
+                  <strong>Notice for Students &amp; Individual Learners:</strong> Sama Digital Foundation operates on an institutional model. Refurbished laptops are deployed in batches exclusively through verified grassroots NGO centres and educational partners. <u>We cannot accept, review, or process direct individual applications or personal laptop requests.</u>
+                  <div style={{ marginTop: '8px' }}>
+                    If your educational institution or affiliated non-profit is seeking hardware for learning labs, please have their leadership register at our <Link to="/ngoregistration" style={{ color: '#B45309', fontWeight: 600, textDecoration: 'underline' }}>NGO Registration Portal</Link>.
+                  </div>
+                </div>
+              )}
+
+              {errors.topic && (
+                <div style={{ color: '#D32F2F', fontSize: '13px', marginTop: '6px', marginBottom: '10px' }}>
+                  {errors.topic}
+                </div>
+              )}
 
               {serverError && (
                 <div style={{ background: '#FDF2F2', border: '1px solid #F8B4B4', color: '#9B1C1C', padding: '10px 14px', borderRadius: '6px', fontSize: '14px' }}>
@@ -253,7 +314,12 @@ export default function EditorialContact() {
               </label>
 
               <div>
-                <button className="bracket bracket--solid" type="submit" disabled={submitting}>
+                <button
+                  className="bracket bracket--solid"
+                  type="submit"
+                  disabled={submitting || formData.topic === 'Student laptop request'}
+                  style={formData.topic === 'Student laptop request' ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
+                >
                   {submitting ? 'Sending...' : 'Send message'}{' '}
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <path d="M5 12h14M13 6l6 6-6 6" />
@@ -287,14 +353,20 @@ export default function EditorialContact() {
           )}
 
           <aside className="contact-side reveal">
-            <h3>Write to us directly</h3>
+            <h3>Institutional inquiries</h3>
             <p><a href="mailto:operations@thesama.in">operations@thesama.in</a></p>
+            <p className="small" style={{ color: '#718096', marginTop: '6px', lineHeight: 1.45 }}>
+              For corporate CSR teams, donors, and verified NGO partners.
+              <br />
+              <span style={{ color: '#A0AEC0' }}>Direct student/individual requests are not processed via this email.</span>
+            </p>
             <h3 className="mt-l">Registered office</h3>
             <p>S.A.M.A. Digital Foundation<br />C-804, Surbhi Mangalam, Dhanori,<br />Pune City, Pune, Maharashtra 411015, India</p>
             <p className="small mt-m">CIN U85500PN2024NPL233531 · CSR-1 registered with the Ministry of Corporate Affairs. <Link to="/ngo-information">NGO information</Link></p>
           </aside>
         </div>
-      </section>
+      </div>
+    </section>
     </div>
   );
 }

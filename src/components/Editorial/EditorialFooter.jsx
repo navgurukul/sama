@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 const PARTNERS = [
@@ -18,6 +18,27 @@ const PARTNERS = [
 ];
 
 export default function EditorialFooter() {
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [modalView, setModalView] = useState('prompt'); // 'prompt' | 'learner_info'
+
+  useEffect(() => {
+    const handleMailtoClick = (e) => {
+      const link = e.target.closest('a[href*="mailto:operations@thesama.in"]');
+      if (link) {
+        e.preventDefault();
+        setModalView('prompt');
+        setIsEmailModalOpen(true);
+      }
+    };
+
+    document.addEventListener('click', handleMailtoClick);
+    return () => document.removeEventListener('click', handleMailtoClick);
+  }, []);
+
+  const handleProceedToEmail = () => {
+    window.location.href = "mailto:operations@thesama.in?subject=Institutional%20/%20CSR%20Partnership%20Inquiry%20-%20Sama";
+    setIsEmailModalOpen(false);
+  };
   return (
     <footer className="site-footer">
       <div className="foot-partners">
@@ -85,6 +106,219 @@ export default function EditorialFooter() {
           </div>
         </div>
       </div>
+      {/* Dynamic Institutional Notice Modal for operations@thesama.in */}
+      {isEmailModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="email-modal-title"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 999999,
+            backgroundColor: 'rgba(15, 23, 42, 0.68)',
+            backdropFilter: 'blur(5px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+            animation: 'fadeIn 0.2s ease-out',
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsEmailModalOpen(false);
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '16px',
+              maxWidth: '490px',
+              width: '100%',
+              padding: '28px 28px 24px',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+              position: 'relative',
+              textAlign: 'left',
+              fontFamily: 'inherit',
+              color: '#1E293B',
+            }}
+          >
+            {/* Close button */}
+            <button
+              type="button"
+              onClick={() => setIsEmailModalOpen(false)}
+              aria-label="Close dialog"
+              style={{
+                position: 'absolute',
+                top: '18px',
+                right: '18px',
+                background: '#F1F5F9',
+                border: 'none',
+                borderRadius: '50%',
+                width: '32px',
+                height: '32px',
+                display: 'grid',
+                placeItems: 'center',
+                cursor: 'pointer',
+                color: '#64748B',
+                fontSize: '14px',
+                lineHeight: 1,
+              }}
+            >
+              ✕
+            </button>
+
+            {modalView === 'prompt' ? (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+                  <span
+                    style={{
+                      background: '#EFF6FF',
+                      color: '#2563EB',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      padding: '4px 10px',
+                      borderRadius: '12px',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                    }}
+                  >
+                    Institutional &amp; Partner Desk
+                  </span>
+                </div>
+
+                <h3
+                  id="email-modal-title"
+                  style={{
+                    fontSize: '20px',
+                    fontWeight: 700,
+                    color: '#0F172A',
+                    margin: '0 0 10px 0',
+                    lineHeight: 1.3,
+                  }}
+                >
+                  operations@thesama.in
+                </h3>
+
+                <p style={{ fontSize: '14.5px', color: '#475569', lineHeight: 1.55, margin: '0 0 16px 0' }}>
+                  This direct desk is designated strictly for <strong>corporate CSR partners, institutional laptop offboarding, and registered NGO &amp; school collaborations</strong>.
+                </p>
+
+                <div
+                  style={{
+                    background: '#F8FAFC',
+                    border: '1px solid #E2E8F0',
+                    borderLeft: '4px solid #3B6EA5',
+                    borderRadius: '8px',
+                    padding: '12px 14px',
+                    fontSize: '13.5px',
+                    color: '#334155',
+                    lineHeight: 1.5,
+                    marginBottom: '22px',
+                  }}
+                >
+                  <strong>Notice for Students &amp; Learners:</strong><br />
+                  Sama operates on an institutional community model. Direct individual learner applications are <em>upcoming and have not started yet</em>. We respectfully request that personal device requests are not sent to this desk as they cannot be answered via email.
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <button
+                    type="button"
+                    onClick={handleProceedToEmail}
+                    className="bracket bracket--solid"
+                    style={{
+                      background: '#2F3E2E',
+                      color: '#FFFFFF',
+                      width: '100%',
+                      justifyContent: 'center',
+                      padding: '12px 18px',
+                      fontSize: '14px',
+                      cursor: 'pointer',
+                      border: 'none',
+                      borderRadius: '8px',
+                    }}
+                  >
+                    Continue to Email Desk (CSR &amp; Partners) →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalView('learner_info')}
+                    style={{
+                      background: 'transparent',
+                      border: '1px solid #CBD5E1',
+                      borderRadius: '8px',
+                      padding: '10px 16px',
+                      fontSize: '13.5px',
+                      color: '#475569',
+                      cursor: 'pointer',
+                      fontWeight: 500,
+                    }}
+                  >
+                    I am a Student / Individual Learner
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+                  <span
+                    style={{
+                      background: '#FEF3C7',
+                      color: '#92400E',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      padding: '4px 10px',
+                      borderRadius: '12px',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                    }}
+                  >
+                    Learner Guidance
+                  </span>
+                </div>
+
+                <h3
+                  id="email-modal-title"
+                  style={{
+                    fontSize: '19px',
+                    fontWeight: 700,
+                    color: '#0F172A',
+                    margin: '0 0 10px 0',
+                  }}
+                >
+                  Individual Program: Upcoming
+                </h3>
+
+                <p style={{ fontSize: '14.5px', color: '#475569', lineHeight: 1.6, margin: '0 0 14px 0' }}>
+                  Direct individual applications have not started yet. Our operations team cannot process or fulfill personal laptop requests via email at this time.
+                </p>
+
+                <p style={{ fontSize: '13.5px', color: '#64748B', lineHeight: 1.55, margin: '0 0 22px 0' }}>
+                  When the individual learner program opens, announcements and official application links will be shared directly on our website. Thank you for your understanding!
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => setIsEmailModalOpen(false)}
+                  className="bracket bracket--solid"
+                  style={{
+                    background: '#2F3E2E',
+                    color: '#FFFFFF',
+                    width: '100%',
+                    justifyContent: 'center',
+                    padding: '12px 18px',
+                    fontSize: '14px',
+                    cursor: 'pointer',
+                    border: 'none',
+                    borderRadius: '8px',
+                  }}
+                >
+                  Understood &amp; Close
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </footer>
   );
 }
