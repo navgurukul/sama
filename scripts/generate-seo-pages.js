@@ -441,7 +441,8 @@ function generateSeoPages() {
         </div>
         ${faqHtml}
         <nav style="margin-top: 36px; padding-top: 24px; border-top: 1px solid #E2E8F0; font-size: 14px; color: #718096;">
-          <p style="margin-bottom: 10px;"><strong>Sama Digital Foundation (S.A.M.A. Digital Foundation)</strong> · CIN: U85500PN2024NPL233531 · Form CSR-1 Reg. Ministry of Corporate Affairs · Pune, Maharashtra</p>
+          <p style="margin-bottom: 6px;"><strong>Sama Digital Foundation (S.A.M.A. Digital Foundation)</strong> · CIN: U85500PN2024NPL233531 · Form CSR-1 Reg. Ministry of Corporate Affairs · Pune, Maharashtra</p>
+          <p style="margin-bottom: 10px;">New Partnership Enquiries: <a href="mailto:partnerships@thesama.in" style="color: #5C785A;">partnerships@thesama.in</a> · NGO &amp; Partner Support: <a href="mailto:support@thesama.in" style="color: #5C785A;">support@thesama.in</a></p>
           <div style="display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px;">
             <a href="https://thesama.in/donate" style="color: #5C785A; text-decoration: underline;">Donate Laptops</a>
             <a href="https://thesama.in/initiatives" style="color: #5C785A; text-decoration: underline;">Our Initiatives</a>

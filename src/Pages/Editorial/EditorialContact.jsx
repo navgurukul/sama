@@ -131,7 +131,7 @@ export default function EditorialContact() {
     } catch (err) {
       console.error('Error submitting contact form:', err);
       trackFormError('contact');
-      setServerError(err.message || 'Could not send your message. Please try again or email operations@thesama.in directly.');
+      setServerError(err.message || 'Could not send your message. Please try again or email partnerships@thesama.in directly.');
     } finally {
       setSubmitting(false);
     }
@@ -341,7 +341,7 @@ export default function EditorialContact() {
               </h2>
 
               <p style={{ color: 'var(--text, #5A4A35)', fontSize: '15.5px', lineHeight: 1.6, maxWidth: '480px', margin: '0 auto 24px' }}>
-                Thank you, <b>{formData.name}</b>. Your message regarding <b>"{formData.topic}"</b> has been directly sent to our operations team at <b>operations@thesama.in</b>. We will get back to you shortly.
+                Thank you, <b>{formData.name}</b>. Your message regarding <b>"{formData.topic}"</b> has been directly sent to our partnerships team at <b>partnerships@thesama.in</b>. We will get back to you shortly.
               </p>
 
               <div>
@@ -353,12 +353,19 @@ export default function EditorialContact() {
           )}
 
           <aside className="contact-side reveal">
-            <h3>Institutional inquiries</h3>
-            <p><a href="mailto:operations@thesama.in">operations@thesama.in</a></p>
-            <p className="small" style={{ color: '#718096', marginTop: '6px', lineHeight: 1.45 }}>
-              For corporate CSR teams, donors, and verified NGO partners.
-              <br />
-              <span style={{ color: '#A0AEC0' }}>Direct student/individual requests are not processed via this email.</span>
+            <h3>New Partnership Enquiries</h3>
+            <p><a href="mailto:partnerships@thesama.in">partnerships@thesama.in</a></p>
+            <p className="small" style={{ color: '#718096', marginTop: '4px', lineHeight: 1.45 }}>
+              For corporate CSR teams, hardware donation, and institutional collaborations.
+            </p>
+
+            <h3 className="mt-m">NGO &amp; Partner Support</h3>
+            <p><a href="mailto:support@thesama.in">support@thesama.in</a></p>
+            <p className="small" style={{ color: '#718096', marginTop: '4px', lineHeight: 1.45 }}>
+              For verified NGO partners, school labs, and verification assistance.
+            </p>
+            <p className="small" style={{ color: '#A0AEC0', marginTop: '6px' }}>
+              * Direct personal/student requests are not processed via email.
             </p>
             <h3 className="mt-l">Registered office</h3>
             <p>S.A.M.A. Digital Foundation<br />C-804, Surbhi Mangalam, Dhanori,<br />Pune City, Pune, Maharashtra 411015, India</p>

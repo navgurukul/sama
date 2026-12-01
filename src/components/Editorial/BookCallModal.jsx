@@ -85,7 +85,7 @@ export default function BookCallModal({ isOpen, onClose, initialTopic = 'Renew D
     } catch (err) {
       console.error('Error submitting call booking request:', err);
       trackFormError('book_call');
-      setError('Could not submit your request. Please try again or write directly to operations@thesama.in');
+      setError('Could not submit your request. Please try again or write directly to partnerships@thesama.in');
     } finally {
       setSubmitting(false);
     }
@@ -136,7 +136,7 @@ export default function BookCallModal({ isOpen, onClose, initialTopic = 'Renew D
             </div>
             <h3 style={{ margin: '0 0 8px', fontSize: '24px' }}>Request Received!</h3>
             <p style={{ color: 'var(--muted, #666)', fontSize: '15px', lineHeight: '1.6', margin: '0 0 20px' }}>
-              Thank you, <b>{formData.name}</b>. Your request to book a 30-minute session has been sent directly to our operations team at <b>operations@thesama.in</b> with <b>brendon@thesama.in</b> in CC. We will get in touch shortly to confirm the meeting.
+              Thank you, <b>{formData.name}</b>. Your request to book a 30-minute session has been sent directly to our team at <b>partnerships@thesama.in</b> with <b>brendon@thesama.in</b> in CC. We will get in touch shortly to confirm the meeting.
             </p>
             <button
               type="button"

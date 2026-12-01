@@ -267,7 +267,7 @@ export default function EditorialLogin() {
         setForgotMessage(
           data.detail ||
             data.message ||
-            'An error occurred. Please write directly to operations@thesama.in'
+            'An error occurred. Please write directly to support@thesama.in'
         );
       }
     } catch (err) {

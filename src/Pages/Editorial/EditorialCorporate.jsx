@@ -30,7 +30,8 @@ export default function EditorialCorporate() {
         <div><dt>Name of the company</dt><dd>S.A.M.A. Digital Foundation</dd></div>
         <div><dt>Corporate Identification Number (CIN)</dt><dd>U85500PN2024NPL233531</dd></div>
         <div><dt>Registered office</dt><dd>C-804, Surbhi Mangalam, Dhanori,<br />Pune City, Pune, Maharashtra 411015, India</dd></div>
-        <div><dt>Email</dt><dd><a href="mailto:operations@thesama.in">operations@thesama.in</a></dd></div>
+        <div><dt>Partnerships &amp; Statutory Email</dt><dd><a href="mailto:partnerships@thesama.in">partnerships@thesama.in</a></dd></div>
+        <div><dt>NGO &amp; Partner Support</dt><dd><a href="mailto:support@thesama.in">support@thesama.in</a></dd></div>
         <div><dt>CSR registration</dt><dd>CSR-1 registered with the Ministry of Corporate Affairs</dd></div>
       </dl>
     </div>
