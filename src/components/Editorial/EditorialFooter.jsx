@@ -23,7 +23,7 @@ export default function EditorialFooter() {
 
   useEffect(() => {
     const handleMailtoClick = (e) => {
-      const link = e.target.closest('a[href*="mailto:operations@thesama.in"]');
+      const link = e.target.closest('a[href*="mailto:partnerships@thesama.in"]');
       if (link) {
         e.preventDefault();
         setModalView('prompt');
@@ -36,7 +36,7 @@ export default function EditorialFooter() {
   }, []);
 
   const handleProceedToEmail = () => {
-    window.location.href = "mailto:operations@thesama.in?subject=Institutional%20/%20CSR%20Partnership%20Inquiry%20-%20Sama";
+    window.location.href = "mailto:partnerships@thesama.in?subject=Partnership%20/%20CSR%20Inquiry%20-%20Sama";
     setIsEmailModalOpen(false);
   };
   return (
@@ -93,7 +93,7 @@ export default function EditorialFooter() {
             <span>·</span>
             <span style={{ whiteSpace: 'nowrap' }}>CSR-1 Reg. with Ministry of Corporate Affairs</span>
             <span style={{ color: 'var(--sage)' }}>•</span>
-            <a className="foot-mail" href="mailto:operations@thesama.in">operations@thesama.in</a>
+            <a className="foot-mail" href="mailto:partnerships@thesama.in">partnerships@thesama.in</a>
             <span>·</span>
             <Link to="/privacy-policy">Privacy Policy</Link>
             <span>·</span>
@@ -102,11 +102,11 @@ export default function EditorialFooter() {
             <a href="https://www.instagram.com/samadigitalfoundation/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>Instagram</a>
           </div>
           <div className="foot-compliance mt-xs" style={{ marginTop: '8px', fontSize: '12px', opacity: 0.75 }}>
-            <span>Designated Grievance Officer: Sama Operations (<a href="mailto:operations@thesama.in" style={{ textDecoration: 'underline' }}>operations@thesama.in</a>) · Registered Office: Pune, Maharashtra, India.</span>
+            <span>Designated Grievance &amp; NGO Support Officer: Sama Support (<a href="mailto:support@thesama.in" style={{ textDecoration: 'underline' }}>support@thesama.in</a>) · Registered Office: Pune, Maharashtra, India.</span>
           </div>
         </div>
       </div>
-      {/* Dynamic Institutional Notice Modal for operations@thesama.in */}
+      {/* Dynamic Institutional Notice Modal for partnerships@thesama.in */}
       {isEmailModalOpen && (
         <div
           role="dialog"
@@ -182,7 +182,7 @@ export default function EditorialFooter() {
                       letterSpacing: '0.04em',
                     }}
                   >
-                    Institutional &amp; Partner Desk
+                    Partnerships &amp; CSR Enquiries
                   </span>
                 </div>
 
@@ -196,11 +196,11 @@ export default function EditorialFooter() {
                     lineHeight: 1.3,
                   }}
                 >
-                  operations@thesama.in
+                  partnerships@thesama.in
                 </h3>
 
                 <p style={{ fontSize: '14.5px', color: '#475569', lineHeight: 1.55, margin: '0 0 16px 0' }}>
-                  This direct desk is designated strictly for <strong>corporate CSR partners, institutional laptop offboarding, and registered NGO &amp; school collaborations</strong>.
+                  This direct channel is reserved for <strong>new corporate CSR partnerships, institutional hardware offboarding, and donor collaborations</strong>. Registered NGOs and schools may reach us at <a href="mailto:support@thesama.in" style={{ color: '#2563EB', textDecoration: 'underline' }}>support@thesama.in</a>.
                 </p>
 
                 <div
@@ -237,7 +237,7 @@ export default function EditorialFooter() {
                       borderRadius: '8px',
                     }}
                   >
-                    Continue to Email Desk (CSR &amp; Partners) →
+                    Continue to Email (Partnerships &amp; CSR) →
                   </button>
                   <button
                     type="button"

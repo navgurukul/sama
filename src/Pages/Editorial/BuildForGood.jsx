@@ -196,10 +196,10 @@ export default function BuildForGood() {
       )}
       {subscribeStatus === 'error' && (
         <p style={{ color: '#9C2B2B', fontSize: '13px', marginTop: '8px' }}>
-          Could not subscribe right now. Please write directly to operations@thesama.in
+          Could not subscribe right now. Please write directly to partnerships@thesama.in
         </p>
       )}
-      <p className="small mt-m">Questions? Write to <a href="mailto:operations@thesama.in?cc=brendon@thesama.in&subject=Build%20for%20Good%20query" style={{ color: 'var(--green)' }}>operations@thesama.in</a></p></div>
+      <p className="small mt-m">Questions? Write to <a href="mailto:partnerships@thesama.in?cc=brendon@thesama.in&subject=Build%20for%20Good%20query" style={{ color: 'var(--green)' }}>partnerships@thesama.in</a></p></div>
   </div>
 </section>
     </div>

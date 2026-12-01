@@ -91,8 +91,8 @@ const Footer = () => {
                   </Typography>
                   <Box display="flex" justifyContent="center" alignItems="center" mt={1} gap={1}>
                     <img src={Email} alt="Email" fontSize="small" sx={{ mr: 1 }} />
-                    <Link href="mailto:operations@thesama.in" underline="none" target="_blank" rel="noopener noreferrer">
-                      <Typography variant="body2" >operations@thesama.in</Typography>
+                    <Link href="mailto:support@thesama.in" underline="none" target="_blank" rel="noopener noreferrer">
+                      <Typography variant="body2" >support@thesama.in</Typography>
                     </Link>
                   </Box>
                   <Box display="flex" justifyContent={{ xs: "center", md: "flex-start" }} mt={2} gap={1.5}>

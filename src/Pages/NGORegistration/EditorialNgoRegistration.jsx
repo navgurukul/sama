@@ -673,7 +673,7 @@ export default function EditorialNgoRegistration() {
       }
 
       if (!res.ok || data.status === 'error' || !data.id) {
-        const errorMsg = data?.message || data?.detail || 'Could not submit your registration. Please try again or email operations@thesama.in.';
+        const errorMsg = data?.message || data?.detail || 'Could not submit your registration. Please try again or email support@thesama.in.';
         throw new Error(errorMsg);
       }
 
@@ -688,7 +688,7 @@ export default function EditorialNgoRegistration() {
     } catch (err) {
       console.error('Error submitting form:', err);
       trackFormError('ngo_registration');
-      setSubmitError(err.message || 'An error occurred during submission. Please try again or email operations@thesama.in.');
+      setSubmitError(err.message || 'An error occurred during submission. Please try again or email support@thesama.in.');
       setIsSubmitted(false);
     } finally {
       setSubmitting(false);
@@ -1108,7 +1108,7 @@ export default function EditorialNgoRegistration() {
 
                   <div className="ngo-help">
                     <b>Need help?</b>
-                    Write to <a href="mailto:operations@thesama.in">operations@thesama.in</a> and our team will guide you.
+                    Write to <a href="mailto:support@thesama.in">support@thesama.in</a> and our team will guide you.
                   </div>
                 </>
               ) : (
@@ -1147,7 +1147,7 @@ export default function EditorialNgoRegistration() {
 
                   <div className="ngo-help">
                     <b>Need help?</b>
-                    Write to <a href="mailto:operations@thesama.in">operations@thesama.in</a> and our team will guide you.
+                    Write to <a href="mailto:support@thesama.in">support@thesama.in</a> and our team will guide you.
                   </div>
                 </>
               )}
@@ -2136,7 +2136,7 @@ export default function EditorialNgoRegistration() {
                           </dl>
 
                           <p className="ngo-note">
-                            Submitting opens your email app with these answers addressed to operations@thesama.in. Press send there to complete your registration.
+                            Submitting opens your email app with these answers addressed to support@thesama.in. Press send there to complete your registration.
                           </p>
                         </div>
                       )}
