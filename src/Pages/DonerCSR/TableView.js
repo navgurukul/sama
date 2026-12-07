@@ -20,6 +20,7 @@ import {
   Grid,
 } from '@mui/material';
 import { ArrowLeft } from 'lucide-react';
+import DateFilterInput from './DateFilterInput';
 import {
   ResponsiveContainer,
   PieChart,
@@ -1441,29 +1442,23 @@ const TableView = ({
 
         {displayMetricType === "learningAnalytics" && (
           <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-            <TextField
+            <DateFilterInput
               label="Start Date"
-              type="date"
               value={learningStartDate}
               onChange={(e) => {
                 setLearningStartDate(e.target.value);
                 setPage(0);
               }}
-              InputLabelProps={{ shrink: true }}
-              size="small"
-              sx={{ width: 140 }}
+              sx={{ width: 165 }}
             />
-            <TextField
+            <DateFilterInput
               label="End Date"
-              type="date"
               value={learningEndDate}
               onChange={(e) => {
                 setLearningEndDate(e.target.value);
                 setPage(0);
               }}
-              InputLabelProps={{ shrink: true }}
-              size="small"
-              sx={{ width: 140 }}
+              sx={{ width: 165 }}
             />
 
             <TextField
