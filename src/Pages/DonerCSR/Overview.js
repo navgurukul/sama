@@ -30,7 +30,6 @@ import {
   TableCell,
   TablePagination,
   CircularProgress,
-  InputAdornment,
 } from '@mui/material';
 import {
   Package,
@@ -45,7 +44,6 @@ import {
   UserCheck,
   Clock,
   Laptop,
-  Calendar,
   Filter,
   X,
   ChevronDown,
@@ -54,48 +52,7 @@ import {
 } from 'lucide-react';
 import OverviewHeader from "./OverviewHeader";
 import AfeTracker from "./AfeTracker";
-
-/** Cross-browser date input that shows a dd/mm/yyyy placeholder and calendar icon on Safari when empty. */
-const DateFilterInput = ({ label, value, onChange }) => {
-  const [focused, setFocused] = useState(false);
-  const showDateInput = focused || Boolean(value);
-
-  return (
-    <TextField
-      label={label}
-      type={showDateInput ? "date" : "text"}
-      value={value}
-      onChange={onChange}
-      onFocus={(e) => {
-        setFocused(true);
-        const input = e.target;
-        setTimeout(() => {
-          try {
-            input.showPicker?.();
-          } catch (_) {
-            // Ignore if browser blocks programmatic date picker opening
-          }
-        }, 0);
-      }}
-      onBlur={() => setFocused(false)}
-      placeholder="dd/mm/yyyy"
-      InputLabelProps={{ shrink: true }}
-      InputProps={
-        !showDateInput
-          ? {
-              endAdornment: (
-                <InputAdornment position="end">
-                  <Calendar size={16} color="#1f2937" style={{ pointerEvents: 'none' }} />
-                </InputAdornment>
-              ),
-            }
-          : undefined
-      }
-      size="small"
-      sx={{ minWidth: 165 }}
-    />
-  );
-};
+import DateFilterInput from "./DateFilterInput";
 
 const Overview = () => {
   const { donorName } = useParams();

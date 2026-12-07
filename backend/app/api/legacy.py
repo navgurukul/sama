@@ -200,7 +200,7 @@ def _load_registration_list(org_filter: Optional[str]) -> Dict[str, Any]:
                            infrastructure, beneficiary_selection, beneficiaries_count, age_group, primary_use,
                            expected_outcome, laptop_tracking, jobs_created, previous_projects, sufficient_staff,
                            impact_report, status, ngo_type, laptop_require, doner, request_type, ngo_requests,
-                           tentative_refurb_completion
+                           tentative_refurb_completion, updated_at
                     FROM {DB_SCHEMA}.external_registered_ngo
                     ORDER BY id ASC
                 """
@@ -250,6 +250,8 @@ def _load_registration_list(org_filter: Optional[str]) -> Dict[str, Any]:
                         "Doner": r["doner"],
                         "requestType": r["request_type"],
                         "tentative_refurb_completion": str(r["tentative_refurb_completion"]) if r.get("tentative_refurb_completion") else None,
+                        "updated_at": r["updated_at"].isoformat() if r.get("updated_at") else None,
+                        "_sort_ts": r.get("updated_at"),
                         "NGORequests": json.loads(r["ngo_requests"]) if r["ngo_requests"] else ""
                     })
                 data_json["data"] = data_list
@@ -266,7 +268,7 @@ def _load_registration_list(org_filter: Optional[str]) -> Dict[str, Any]:
                            partner_type, date_received, attached_email_link, approver_name, approved_quantity,
                            dispatch_location, expected_delivery_days, dispatch_date, delivery_date, last_impact_report_date,
                            operating_state, years_operating, focus_area, infrastructure, beneficiaries_count, age_group, expected_outcome, laptop_tracking,
-                           contact_number, registration_number
+                           contact_number, registration_number, created_at, updated_at
                     FROM {DB_SCHEMA}.ngo_requests
                     ORDER BY id ASC
                     """
@@ -333,10 +335,18 @@ def _load_registration_list(org_filter: Optional[str]) -> Dict[str, Any]:
                         "dispatch_date": str(r["dispatch_date"]) if r["dispatch_date"] else None,
                         "delivery_date": str(r["delivery_date"]) if r["delivery_date"] else None,
                         "last_impact_report_date": str(r["last_impact_report_date"]) if r["last_impact_report_date"] else None,
+                        "updated_at": (r.get("updated_at") or r.get("created_at")).isoformat() if (r.get("updated_at") or r.get("created_at")) else None,
+                        "_sort_ts": r.get("updated_at") or r.get("created_at"),
                     })
 
                 draft_list.reverse()
                 all_data = draft_list + data_json.get("data", [])
+                all_data.sort(
+                    key=lambda item: (1, item["_sort_ts"].timestamp()) if item.get("_sort_ts") else (0, 0.0),
+                    reverse=True,
+                )
+                for item in all_data:
+                    item.pop("_sort_ts", None)
 
                 if org_filter:
                     data_json["data"] = [x for x in all_data if str(x.get("Id", "")) == org_filter or str(x.get("displayId", "")) == org_filter]
@@ -852,6 +862,7 @@ def _ngo_exec_post(request: Request, payload: Dict[str, Any]) -> Any:
                         params.append(del_date)
                         
                     if update_fields:
+                        update_fields.append("updated_at = NOW()")
                         query = f"""
                             UPDATE {DB_SCHEMA}.ngo_requests
                             SET {', '.join(update_fields)}
@@ -921,7 +932,7 @@ def _ngo_exec_post(request: Request, payload: Dict[str, Any]) -> Any:
                         cur.execute(
                             f"""
                             UPDATE {DB_SCHEMA}.external_registered_ngo
-                            SET tentative_refurb_completion = %s
+                            SET tentative_refurb_completion = %s, updated_at = NOW()
                             WHERE id = %s
                             """,
                             (date_val, str(ngo_id))
@@ -930,7 +941,7 @@ def _ngo_exec_post(request: Request, payload: Dict[str, Any]) -> Any:
                         cur.execute(
                             f"""
                             UPDATE {DB_SCHEMA}.ngo_requests
-                            SET tentative_refurb_completion = %s
+                            SET tentative_refurb_completion = %s, updated_at = NOW()
                             WHERE id = %s
                             """,
                             (date_val, db_id)
@@ -952,7 +963,7 @@ def _ngo_exec_post(request: Request, payload: Dict[str, Any]) -> Any:
                     cur.execute(
                         f"""
                         UPDATE {DB_SCHEMA}.ngo_requests
-                        SET donor = %s
+                        SET donor = %s, updated_at = NOW()
                         WHERE id = %s
                         """,
                         (donor_val, db_id)
@@ -971,7 +982,7 @@ def _ngo_exec_post(request: Request, payload: Dict[str, Any]) -> Any:
             try:
                 with get_conn() as conn:
                     with conn.cursor() as cur:
-                        update_parts = ["status = %s"]
+                        update_parts = ["status = %s", "updated_at = NOW()"]
                         update_args = [status_val]
                         if ngo_type:
                             update_parts.append("ngo_type = %s")
@@ -1055,7 +1066,7 @@ def _ngo_exec_post(request: Request, payload: Dict[str, Any]) -> Any:
                         cur.execute(
                             f"""
                             UPDATE {DB_SCHEMA}.external_registered_ngo
-                            SET doner = %s
+                            SET doner = %s, updated_at = NOW()
                             WHERE id = %s
                             """,
                             (donor_val, str(ngo_id))
