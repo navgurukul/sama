@@ -7,7 +7,7 @@ import re
 import traceback
 import uuid
 from datetime import datetime
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, HTTPException, Response
 
@@ -698,7 +698,7 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                         "targetBeneficiaries": target_b
                     })
 
-                # Bulk-fetch per-NGO laptop details, beneficiary counts, and delivery dates in 3 queries
+                # Bulk-fetch per-NGO laptop details, beneficiary counts, and delivery dates in 4 queries
                 # instead of N+1 queries per NGO (dramatically improves /donorcsr/overview load time).
                 cur.execute(f"""
                     SELECT LOWER(TRIM(allocated_to)) AS ngo_key,
@@ -706,15 +706,13 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                            COALESCE(donor_company_name, '') AS "Donor Company Name",
                            manufacturer_model AS "Manufacturer Model",
                            status AS "Status",
-                           working AS "Working",
-                           last_delivery_date
+                           working AS "Working"
                     FROM {DB_SCHEMA}.laptop_labeling
                     WHERE allocated_to IS NOT NULL AND TRIM(allocated_to) != ''
                       AND (is_deleted_from_sheet = FALSE OR is_deleted_from_sheet IS NULL)
                       {date_filter_sql.replace("ll.last_updated_on", "last_updated_on")}
                 """, date_params)
                 laptops_by_ngo: Dict[str, List[Dict[str, Any]]] = {}
-                last_del_by_ngo: Dict[str, Any] = {}
                 for lr in cur.fetchall():
                     key = lr["ngo_key"]
                     laptops_by_ngo.setdefault(key, []).append({
@@ -724,10 +722,18 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                         "Status": lr["Status"],
                         "Working": lr["Working"],
                     })
-                    if lr["Status"] == "DISTRIBUTED" and lr["last_delivery_date"]:
-                        prev_dt = last_del_by_ngo.get(key)
-                        if prev_dt is None or lr["last_delivery_date"] > prev_dt:
-                            last_del_by_ngo[key] = lr["last_delivery_date"]
+
+                # Last delivery is all-time, as before: the date range filters laptop
+                # counts, not when an NGO last received a delivery.
+                cur.execute(f"""
+                    SELECT LOWER(TRIM(allocated_to)) AS ngo_key, MAX(last_delivery_date) AS last_delivery
+                    FROM {DB_SCHEMA}.laptop_labeling
+                    WHERE allocated_to IS NOT NULL AND TRIM(allocated_to) != ''
+                      AND status = 'DISTRIBUTED'
+                      AND (is_deleted_from_sheet = FALSE OR is_deleted_from_sheet IS NULL)
+                    GROUP BY LOWER(TRIM(allocated_to))
+                """)
+                last_del_by_ngo = {r["ngo_key"]: r["last_delivery"] for r in cur.fetchall() if r["last_delivery"]}
 
                 cur.execute(f"""
                     SELECT LOWER(TRIM(ngo)) AS ngo_key, COUNT(*) AS cnt
