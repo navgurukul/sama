@@ -67,7 +67,7 @@ const Ngopartner = () => {
     const fetchData = async () => {
       try {
         const [laptopRes, ngoRes, userRes, preRes] = await Promise.all([
-          fetch(`${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData&fields=ID,Manufacturer%20Model,Status,Working,Allocated%20To,Last%20Delivery%20Date`),
+          fetch(`${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData&fields=ID,Manufacturer%20Model,Status,Working,Allocated%20To,Donor%20Company%20Name,Last%20Delivery%20Date`),
           fetch(`${process.env.REACT_APP_NgoInformationApi}?type=registration`),
           fetch(`${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getUserData`),
           fetch(`${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getpre`)
@@ -191,13 +191,17 @@ const Ngopartner = () => {
     fetchData();
   }, []);
 
-  //Filter NGO partners by selected organization
+  //Filter NGO partners by selected organization (matches either NGO's assigned donor or laptops donated by that donor)
   useEffect(() => {
     if (selectedOrganization) {
-      const filtered = ngoPartner.filter(partner =>
-        String(partner.donor).trim().toLowerCase() ===
-        selectedOrganization.toLowerCase()
-      );
+      const targetDonor = selectedOrganization.trim().toLowerCase();
+      const filtered = ngoPartner.filter((partner) => {
+        const ngoDonorMatch = String(partner.donor || "").trim().toLowerCase() === targetDonor;
+        const laptopDonorMatch = (partner.laptops || []).some(
+          (lap) => String(lap["Donor Company Name"] || "").trim().toLowerCase() === targetDonor
+        );
+        return ngoDonorMatch || laptopDonorMatch;
+      });
       setFilteredNgoPartner(filtered);
     } else {
       setFilteredNgoPartner(ngoPartner);

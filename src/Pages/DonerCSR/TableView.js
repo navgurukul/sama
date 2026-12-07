@@ -477,26 +477,10 @@ const TableView = ({
           break;
         case "received":
           apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => {
-            const statusesAtOrAfterReceived = new Set([
-              "laptop received",
-              "not working",
-              "refurbishment started",
-              "laptop refurbished",
-              "to be dispatch",
-              "allocated",
-              "distributed",
-              "refurbishment testing",
-              "qc check",
-              "distribution",
-              "post deployment 15d",
-              "monthly monitoring",
-            ]);
-
-            return data.filter(laptop =>
-              statusesAtOrAfterReceived.has((laptop.Status || "").trim().toLowerCase().replace(/_/g, " "))
-            );
-          };
+          filterFunction = (data) => data.filter(laptop => {
+            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
+            return s === "laptop received";
+          });
           break;
         case "onlyLaptopReceived":
           apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
@@ -620,21 +604,29 @@ const TableView = ({
 
         if (metric === "ngosServed") {
           const laptopStatsByNgo = {};
+          const donorFilterLower = donorName ? donorName.trim().toLowerCase() : "";
           try {
             const laptopRes = await fetch(
-              `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData&fields=Allocated%20To,Last%20Delivery%20Date,Status`
+              `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData&fields=Allocated%20To,Donor%20Company%20Name,Last%20Delivery%20Date,Status`
             );
             const laptopPayload = await laptopRes.json();
-            const laptopRows = Array.isArray(laptopPayload)
+            const allLaptopRows = Array.isArray(laptopPayload)
               ? laptopPayload
               : (Array.isArray(laptopPayload?.data) ? laptopPayload.data : []);
+            const laptopRows = donorFilterLower
+              ? allLaptopRows.filter(
+                  (laptop) =>
+                    String(laptop["Donor Company Name"] || "").trim().toLowerCase() === donorFilterLower
+                )
+              : allLaptopRows;
             setStandaloneLaptopData(laptopRows);
 
             laptopRows.forEach((laptop) => {
-              const key = String(laptop["Allocated To"] || "").trim().toLowerCase();
+              const rawAlloc = String(laptop["Allocated To"] || "").trim();
+              const key = rawAlloc.toLowerCase();
               if (!key) return;
               if (!laptopStatsByNgo[key]) {
-                laptopStatsByNgo[key] = { count: 0, maxDeliveryTs: null };
+                laptopStatsByNgo[key] = { displayName: rawAlloc, count: 0, maxDeliveryTs: null };
               }
               laptopStatsByNgo[key].count += 1;
               const rawDel = laptop["Last Delivery Date"];
@@ -663,15 +655,18 @@ const TableView = ({
             });
           };
 
+          const seenNgoKeys = new Set();
           data = data.map((ngo) => {
             const key = String(ngo.organizationName || ngo.name || "").trim().toLowerCase();
+            if (key) seenNgoKeys.add(key);
             const statsForNgo = laptopStatsByNgo[key] || { count: 0, maxDeliveryTs: null };
             const allocatedCount = statsForNgo.count;
             const approvedCount = parseInt(ngo.approved_quantity, 10) || 0;
             const requestedCount = parseInt(ngo["Laptop require"], 10) || 0;
             const statusNorm = String(ngo.Status || ngo.status || "").trim().toLowerCase();
-            const laptopCount =
-              statusNorm === "approved"
+            const laptopCount = donorFilterLower
+              ? allocatedCount
+              : statusNorm === "approved"
                 ? (approvedCount > 0 ? Math.max(allocatedCount, approvedCount) : (allocatedCount > 0 ? allocatedCount : requestedCount))
                 : (allocatedCount > 0 ? allocatedCount : (approvedCount || requestedCount));
 
@@ -681,7 +676,7 @@ const TableView = ({
             const cleanedNumMatch = sharedStr.match(/^(\d[\d,]*)\s*\+?$/);
             const parsedSharedNum = cleanedNumMatch ? parseInt(cleanedNumMatch[1].replace(/,/g, ""), 10) : 0;
             const beneficiaries =
-              parsedSharedNum > 0
+              !donorFilterLower && parsedSharedNum > 0
                 ? parsedSharedNum.toLocaleString('en-IN')
                 : (laptopCount * 19).toLocaleString('en-IN');
 
@@ -701,8 +696,33 @@ const TableView = ({
               laptopCount,
               beneficiaries,
               lastDelivery,
+              hasDonorLaptops: allocatedCount > 0,
             };
           });
+
+          if (donorFilterLower) {
+            data = data.filter(
+              (ngo) =>
+                ngo.hasDonorLaptops ||
+                String(ngo.Doner || ngo.Donor || "").trim().toLowerCase() === donorFilterLower
+            );
+            // Include schools/NGOs that received laptops from this donor even if not in external_registered_ngo
+            Object.entries(laptopStatsByNgo).forEach(([key, statsForNgo]) => {
+              if (!seenNgoKeys.has(key) && statsForNgo.count > 0) {
+                data.push({
+                  organizationName: statsForNgo.displayName,
+                  location: "N/A",
+                  Status: "Delivered",
+                  Doner: donorName,
+                  laptopCount: statsForNgo.count,
+                  beneficiaries: (statsForNgo.count * 19).toLocaleString('en-IN'),
+                  lastDelivery: statsForNgo.maxDeliveryTs
+                    ? formatDisplayDate(new Date(statsForNgo.maxDeliveryTs)) || "N/A"
+                    : "N/A",
+                });
+              }
+            });
+          }
         }
       }
       if (metric === "pickupRequests" && filterFunction) {
@@ -722,7 +742,7 @@ const TableView = ({
       if (filterFunction && metric !== "pickupRequests") {
         data = filterFunction(data);
       }
-      if (donorName && (metric === "ngoPartners" || metric === "ngosServed")) {
+      if (donorName && metric === "ngoPartners") {
         data = data.filter(ngo =>
           String(ngo.Doner || ngo.Donor || "").trim().toLowerCase() === donorName.toLowerCase()
         );
