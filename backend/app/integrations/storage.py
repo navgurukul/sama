@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import urllib.parse
-from typing import Any, Dict
+from typing import Any, Dict, Optional, Tuple
 
 import boto3
 from botocore.client import Config
@@ -100,6 +100,62 @@ def _presign_s3_url_if_needed(raw_url: Any, expires: int = 3600) -> Any:
     except Exception as e:
         print(f"Error presigning S3 URL for {key}: {e}")
         return url_str
+
+
+def _split_stored_s3_location(value: str) -> Optional[Tuple[Optional[str], str]]:
+    """(bucket, key) for a stored file location, or None for a non-S3 link.
+
+    Accepts a full S3 URL (virtual-hosted or path style), an s3://bucket/key URI,
+    or a bare object key; a bare key returns bucket None (the configured bucket).
+    """
+    text = value.strip()
+    if not text:
+        return None
+    if text.lower().startswith("s3://"):
+        bucket, _, key = text[5:].partition("/")
+        return (bucket or None, key) if key else None
+    if not text.lower().startswith(("http://", "https://")):
+        return None, text.lstrip("/")
+
+    parsed = urllib.parse.urlparse(text)
+    host = parsed.netloc.lower()
+    path = urllib.parse.unquote(parsed.path.lstrip("/"))
+    if not host.endswith("amazonaws.com"):
+        return None
+    if host.startswith(("s3.", "s3-")) or host == "s3.amazonaws.com":
+        bucket, _, key = path.partition("/")
+        return (bucket, key) if bucket and key else None
+    if ".s3." in host or ".s3-" in host:
+        bucket = parsed.netloc.split(".s3")[0]
+        return (bucket, path) if path else None
+    return None
+
+
+def presign_stored_file(value: Any, expires: Optional[int] = None) -> Optional[str]:
+    """A short-lived GET link for a file whose location was stored as a URL or key.
+
+    Links that are not S3 (Google Drive, JotForm and the like) come back unchanged;
+    an empty value returns None.
+    """
+    if not value or not isinstance(value, str) or not value.strip():
+        return None
+    location = _split_stored_s3_location(value)
+    if location is None:
+        return value.strip()
+
+    settings = _get_s3_settings()
+    bucket, key = location
+    region = os.getenv("AWS_REGION") or os.getenv("AWS_DEFAULT_REGION") or "ap-south-1"
+    client = boto3.client(
+        "s3",
+        aws_access_key_id=os.getenv("AWS_ACCESS_KEY_ID") or None,
+        aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY") or None,
+        aws_session_token=os.getenv("AWS_SESSION_TOKEN") or None,
+        region_name=region,
+        endpoint_url=f"https://s3.{region}.amazonaws.com",
+        config=Config(signature_version="s3v4"),
+    )
+    return _presign_s3_get(client, bucket or settings["bucket"], key, expires or settings["expires"])
 
 
 def _resolve_s3_evidence(key: str) -> Dict[str, Any]:

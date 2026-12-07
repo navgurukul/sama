@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
 from ..common.payload import _type_from_request
@@ -18,9 +18,11 @@ from ..core.security import (
     Principal,
     authorize,
     client_ip,
+    deny,
     is_own_ngo,
     principal_from_request,
     redaction_applies,
+    require,
     verify_webhook_secret,
 )
 from ..domain.identity.service import (
@@ -56,7 +58,12 @@ from ..domain.notifications.afe import (
     send_afe_dispatch_email,
     send_afe_serial_number_sheet_email,
 )
-from ..integrations.storage import _get_s3_client, _get_s3_settings, _presign_s3_url_if_needed
+from ..integrations.storage import (
+    _get_s3_client,
+    _get_s3_settings,
+    _presign_s3_url_if_needed,
+    presign_stored_file,
+)
 
 router = APIRouter()
 
@@ -337,7 +344,59 @@ def _load_registration_list(org_filter: Optional[str]) -> Dict[str, Any]:
                     data_json["data"] = all_data
     except Exception as e:
         print(f"Error merging ngo_requests drafts: {e}")
+        # Still honour the filter, so one NGO's page never receives every registration.
+        if org_filter:
+            data_json["data"] = [
+                x for x in data_json.get("data", [])
+                if str(x.get("Id", "")) == org_filter or str(x.get("displayId", "")) == org_filter
+            ]
     return data_json
+
+
+IMPACT_REPORT_OPERATION = "ngos:impact_report"
+
+
+@router.get("/api/ngos/{ngo_id}/impact-report", dependencies=[Depends(require(IMPACT_REPORT_OPERATION))])
+def get_ngo_impact_report(ngo_id: str, request: Request) -> Dict[str, Any]:
+    """A short-lived link to the impact report an NGO uploaded with its registration.
+
+    The bucket is private, so the stored location (a full S3 URL for web-form
+    submissions, or an older link or key) is turned into a presigned GET URL.
+    """
+    wanted = ngo_id.strip().lower()
+    rows = _load_registration_list(ngo_id.strip()).get("data") or []
+    # The list can come back unfiltered (for example when merging requests fails),
+    # so only ever use the row whose ID is exactly the one asked for.
+    matches = [
+        r for r in rows
+        if isinstance(r, dict)
+        and wanted in {str(r.get("Id") or "").strip().lower(), str(r.get("displayId") or "").strip().lower()}
+    ]
+    # A request (displayId set) holds the web-form upload; prefer it over a registration row.
+    matches.sort(key=lambda r: 0 if r.get("displayId") else 1)
+    row = matches[0] if matches else None
+    if row is None:
+        raise HTTPException(status_code=404, detail="NGO not found")
+
+    principal = principal_from_request(request)
+    if (
+        principal is not None
+        and not principal.has_any_role(REGISTRATION_FULL_ACCESS_ROLES)
+        and not _is_own_registration(principal, row)
+    ):
+        deny(request, IMPACT_REPORT_OPERATION, 403, "other_ngo", principal)
+
+    stored = row.get("attached_email_link") or row.get("impactReport") or ""
+    try:
+        url = presign_stored_file(stored)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        print(f"Could not presign impact report for {ngo_id}: {exc}")
+        raise HTTPException(status_code=502, detail="Could not open the impact report. Please try again.")
+    if not url:
+        raise HTTPException(status_code=404, detail="No impact report was uploaded for this NGO")
+    return {"status": "success", "url": url}
 
 
 @router.get("/ngo-exec")
@@ -619,6 +678,11 @@ def _ngo_exec_post(request: Request, payload: Dict[str, Any]) -> Any:
         base64_file = str(payload.get("file") or "").strip()
         file_name = str(payload.get("fileName") or "impact_report.pdf").strip()
         mime_type = str(payload.get("mimeType") or "application/pdf").strip()
+        # New registrations from the web form must include an impact report;
+        # additional requests and older records are not affected.
+        impact_report_required = request_type == "first-time"
+        if impact_report_required and not base64_file:
+            raise HTTPException(status_code=400, detail="Please upload an impact report or documentation of your previous projects.")
         
         if base64_file:
             try:
@@ -640,6 +704,8 @@ def _ngo_exec_post(request: Request, payload: Dict[str, Any]) -> Any:
                 attached_email_link = f"https://{bucket}.s3.{region}.amazonaws.com/{key}"
             except Exception as e:
                 print(f"Error uploading NGO impact report to S3: {e}")
+                if impact_report_required:
+                    raise HTTPException(status_code=502, detail="We could not save your impact report. Please try again in a few minutes.")
         
         registration_number = str(payload.get("registrationNumber") or "").strip()
         works_with_women = str(payload.get("worksWithWomen") or "").strip()

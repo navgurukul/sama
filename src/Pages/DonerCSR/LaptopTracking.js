@@ -63,15 +63,55 @@ export default function LaptopTracking() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch(
-          `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`
-        );
-        const data = await response.json();
-        setLaptopData(data || []);
+        const [laptopRes, rmsRes] = await Promise.all([
+          fetch(
+            `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData&fields=ID,Manufacturer%20Model,Status,Inventory%20Location,Allocated%20To,Assigned%20To,Donor%20Company%20Name,Usage%20Hours,Last%20Updated%20On`
+          ),
+          fetch("https://rms-api.thesama.in/api/devices").catch(() => null),
+        ]);
+
+        const rawData = await laptopRes.json();
+        const data = Array.isArray(rawData) ? rawData : (rawData?.data || []);
+
+        const rmsUsageBySerial = {};
+        if (rmsRes && rmsRes.ok) {
+          try {
+            const rmsJson = await rmsRes.json();
+            const rmsList = Array.isArray(rmsJson) ? rmsJson : (rmsJson?.data || []);
+            rmsList.forEach((dev) => {
+              const sn = String(dev.serial_number || "").trim().toUpperCase();
+              const mins = parseFloat(dev.total_usage_minutes);
+              if (sn && !isNaN(mins) && mins > 0) {
+                rmsUsageBySerial[sn] = mins;
+              }
+            });
+          } catch (rmsErr) {
+            console.warn("Could not parse RMS devices payload:", rmsErr);
+          }
+        }
+
+        const formatUsageHours = (mins) => {
+          if (!mins || mins <= 0) return "";
+          if (mins < 60) return `${Math.round(mins)} mins`;
+          const hrs = mins / 60;
+          return `${hrs.toFixed(1)} hrs`;
+        };
+
+        const enrichedData = data.map((laptop) => {
+          const existingUsage = laptop["Usage Hours"];
+          if (existingUsage !== null && existingUsage !== undefined && String(existingUsage).trim() !== "") {
+            return laptop;
+          }
+          const sn = String(laptop.ID || "").trim().toUpperCase();
+          const rmsMins = rmsUsageBySerial[sn];
+          return rmsMins ? { ...laptop, "Usage Hours": formatUsageHours(rmsMins) } : laptop;
+        });
+
+        setLaptopData(enrichedData);
 
         // Extract unique organizations from laptop data
         const orgSet = new Set();
-        data.forEach(laptop => {
+        enrichedData.forEach(laptop => {
           const donorCompany = laptop["Donor Company Name"];
           if (donorCompany && donorCompany.trim()) {
             orgSet.add(donorCompany.trim());
@@ -176,14 +216,25 @@ export default function LaptopTracking() {
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "N/A";
-    const [datePart, timePart] = dateStr.split(" ");
-    if (!datePart || !timePart) return "N/A";
+    const str = String(dateStr).trim();
 
-    const [day, month, year] = datePart.split("-").map(Number);
-    const [hour, minute, second] = timePart.split(":").map(Number);
+    // Handle legacy DD-MM-YYYY HH:mm:ss format first
+    const legacyMatch = str.match(/^(\d{1,2})-(\d{1,2})-(\d{4})\s+(\d{1,2}):(\d{1,2}):(\d{1,2})$/);
+    if (legacyMatch) {
+      const [, d, m, y, hh, mm, ss] = legacyMatch;
+      return `${d.padStart(2, "0")}-${m.padStart(2, "0")}-${y} ${hh.padStart(2, "0")}:${mm.padStart(2, "0")}:${ss.padStart(2, "0")}`;
+    }
 
-    // Return string in the same format
-    return `${String(day).padStart(2, "0")}-${String(month).padStart(2, "0")}-${year} ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:${String(second).padStart(2, "0")}`;
+    // Handle ISO timestamps returned by PostgreSQL (e.g. 2026-11-30T16:38:21.863732+00:00)
+    const parsed = new Date(str);
+    if (isNaN(parsed.getTime())) return "N/A";
+    const day = String(parsed.getDate()).padStart(2, "0");
+    const month = String(parsed.getMonth() + 1).padStart(2, "0");
+    const year = parsed.getFullYear();
+    const hour = String(parsed.getHours()).padStart(2, "0");
+    const minute = String(parsed.getMinutes()).padStart(2, "0");
+    const second = String(parsed.getSeconds()).padStart(2, "0");
+    return `${day}-${month}-${year} ${hour}:${minute}:${second}`;
   };
 
   const handleExport = () => {

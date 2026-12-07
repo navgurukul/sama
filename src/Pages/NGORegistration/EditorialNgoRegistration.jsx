@@ -438,6 +438,9 @@ export default function EditorialNgoRegistration() {
         } else if (form.infrastructure === 'Other' && !form.infrastructureOther.trim()) {
           stepErrors.infrastructureOther = 'Please specify your infrastructure.';
         }
+        if (!form.impactReport) {
+          stepErrors.impactReport = 'Please upload an impact report or documentation of your previous projects to continue.';
+        }
       }
     }
 
@@ -2057,9 +2060,9 @@ export default function EditorialNgoRegistration() {
                           </div>
 
                           {/* 22. impactReport */}
-                          <div className="fld">
+                          <div className={`fld ${errors.impactReport ? 'has-err' : ''}`}>
                             <label>
-                              Please share any impact reports or documentation related to your previous projects (Optional)
+                              Please share any impact reports or documentation related to your previous projects
                             </label>
                             <div
                               className="file-upload-box"

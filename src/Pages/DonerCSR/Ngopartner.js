@@ -67,7 +67,7 @@ const Ngopartner = () => {
     const fetchData = async () => {
       try {
         const [laptopRes, ngoRes, userRes, preRes] = await Promise.all([
-          fetch(`${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`),
+          fetch(`${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData&fields=ID,Manufacturer%20Model,Status,Working,Allocated%20To,Last%20Delivery%20Date`),
           fetch(`${process.env.REACT_APP_NgoInformationApi}?type=registration`),
           fetch(`${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getUserData`),
           fetch(`${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getpre`)
@@ -79,6 +79,10 @@ const Ngopartner = () => {
           userRes.json(),
           preRes.json()
         ]);
+
+        const laptopRows = Array.isArray(laptopJson) ? laptopJson : (laptopJson?.data || []);
+        const userRows = Array.isArray(userJson) ? userJson : (userJson?.data || []);
+        const preRows = Array.isArray(preJson) ? preJson : (preJson?.data || []);
 
         const approved = ngoJson.data?.filter((ngo) => 
           ["Approved", "Delivered", "Dispatched"].includes(ngo.Status)
@@ -98,37 +102,60 @@ const Ngopartner = () => {
         }
 
         const partners = approved.map((ngo) => {
-          const laptopsAllocated = laptopJson.filter(
+          const ngoNameKey = String(ngo.organizationName || "").trim().toLowerCase();
+          const laptopsAllocated = laptopRows.filter(
             (laptop) =>
-              String(laptop["Allocated To"]).trim().toLowerCase() ===
-              String(ngo.organizationName).trim().toLowerCase()
+              String(laptop["Allocated To"] || "").trim().toLowerCase() === ngoNameKey
           );
 
-          const beneficiariesFromUserData = userJson.filter(
+          const beneficiariesFromUserData = userRows.filter(
             (user) =>
               String(user.Ngo).trim() === String(ngo.Id).trim() ||
               String(user.ngoId).trim() === String(ngo.Id).trim()
           );
 
-          // beneficiaries from preData
-          const beneficiariesFromPreData = preJson
-            .filter((preItem) => String(preItem.NgoId).trim() === String(ngo.Id).trim())
-            .reduce((total, preItem) => total + (parseInt(preItem["Number of student"], 10) || 0), 0);
+          const allocatedCount = laptopsAllocated.length;
+          const approvedCount = parseInt(ngo.approved_quantity, 10) || 0;
+          const requestedCount = parseInt(ngo["Laptop require"], 10) || 0;
+          const statusNorm = String(ngo.Status || "").trim().toLowerCase();
+          const effectiveLaptopCount =
+            statusNorm === "approved"
+              ? (approvedCount > 0 ? Math.max(allocatedCount, approvedCount) : (allocatedCount > 0 ? allocatedCount : requestedCount))
+              : (allocatedCount > 0 ? allocatedCount : (approvedCount || requestedCount));
 
-          // merge userData + preData count
-          const totalBeneficiariesCount = beneficiariesFromUserData.length + beneficiariesFromPreData;
+          // Use beneficiary count shared by the NGO while filing the form (without '+'); otherwise fall back to 1:19 ratio
+          const rawShared = ngo.beneficiariesCount ?? ngo.beneficiaries_count;
+          const sharedStr = rawShared !== null && rawShared !== undefined ? String(rawShared).trim() : "";
+          const cleanedNumMatch = sharedStr.match(/^(\d[\d,]*)\s*\+?$/);
+          const parsedSharedNum = cleanedNumMatch ? parseInt(cleanedNumMatch[1].replace(/,/g, ""), 10) : 0;
+
+          let totalBeneficiariesCount;
+          if (parsedSharedNum > 0) {
+            totalBeneficiariesCount = parsedSharedNum.toLocaleString("en-IN");
+          } else {
+            const beneficiariesFromPreData = preRows
+              .filter((preItem) => String(preItem.NgoId).trim() === String(ngo.Id).trim())
+              .reduce((total, preItem) => total + (parseInt(preItem["Number of student"], 10) || 0), 0);
+            const recordedCount = beneficiariesFromUserData.length + beneficiariesFromPreData;
+            totalBeneficiariesCount = recordedCount > 0
+              ? recordedCount.toLocaleString("en-IN")
+              : (effectiveLaptopCount * 19).toLocaleString("en-IN");
+          }
 
           const deliveries = laptopsAllocated
-            .filter(
-              (laptop) =>
-                laptop["Status"]?.trim().toLowerCase() === "distributed" &&
-                laptop["Last Delivery Date"]
-            )
+            .filter((laptop) => laptop["Last Delivery Date"])
             .map((laptop) => parseDate(laptop["Last Delivery Date"]))
             .filter((d) => d !== null);
 
-          const lastDelivery =
+          let lastDelivery =
             deliveries.length > 0 ? new Date(Math.max(...deliveries)) : null;
+
+          if (!lastDelivery) {
+            const statusNorm = String(ngo.Status || "").trim().toLowerCase();
+            if (statusNorm === "delivered" || statusNorm === "dispatched") {
+              lastDelivery = parseDate(ngo.delivery_date) || parseDate(ngo.dispatch_date);
+            }
+          }
 
           return {
             id: ngo.Id,
@@ -137,16 +164,14 @@ const Ngopartner = () => {
             status: ngo.Status,
             location: ngo.location || "Unknown",
             laptops: laptopsAllocated,
+            laptopsCount: effectiveLaptopCount,
             beneficiaries: beneficiariesFromUserData,
             beneficiariesCount: totalBeneficiariesCount,
             lastDelivery: lastDelivery
-              ? lastDelivery.toLocaleString("en-GB", {
+              ? lastDelivery.toLocaleDateString("en-GB", {
                 day: "2-digit",
                 month: "2-digit",
                 year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
               })
               : "N/A",
           };
@@ -487,7 +512,7 @@ const Ngopartner = () => {
                       }}
                       onClick={() => handleToggle(partner.id, "laptops")}
                     >
-                      {partner.laptops.length}
+                      {(partner.laptopsCount ?? partner.laptops.length).toLocaleString("en-IN")}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">Laptops</Typography>
                   </Grid>

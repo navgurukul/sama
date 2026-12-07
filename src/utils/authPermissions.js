@@ -13,6 +13,7 @@
 export const ADMIN_EDITORS = [
   'shweta.admin@navgurukul.org',
   'ganesh@thesama.in',
+  'manisha@thesama.in',
 ];
 
 /**

@@ -1115,6 +1115,7 @@ section[id]{scroll-margin-top:90px}
 .file-upload-box{border:2px dashed #CFC8BB;border-radius:12px;padding:24px 20px;text-align:center;background:#FAF8F5;cursor:pointer;transition:all .2s ease;display:grid;place-items:center;gap:8px}
 .file-upload-box:hover,.file-upload-box.drag-over{border-color:var(--sage);background:var(--mint)}
 .file-upload-box input[type=file]{position:absolute;opacity:0;pointer-events:none}
+.fld.has-err .file-upload-box{border-color:var(--red)}
 .file-upload-icon{width:40px;height:40px;border-radius:50%;background:var(--stone);display:grid;place-items:center;color:var(--sage);margin:0 auto 4px}
 .file-upload-label{font-family:var(--sans);font-size:14.5px;font-weight:700;color:var(--ink)}
 .file-upload-hint{font-size:12.5px;color:var(--muted)}
