@@ -145,6 +145,23 @@ const insights = [
   }
 ];
 
+const normalizePipelineStatus = (raw) =>
+  String(raw || "").trim().toUpperCase().replace(/\s+/g, "_");
+
+const isPickupStatus = (s) => s === "PICKUP_REQUESTED";
+
+const isRefurbishmentStatus = (s) =>
+  [
+    "LAPTOP_RECEIVED",
+    "REFURBISHMENT_STARTED",
+    "REFURBISHMENT_TESTING",
+    "QC_CHECK",
+    "LAPTOP_REFURBISHED",
+  ].includes(s);
+
+const isDistributionStatus = (s) =>
+  ["DISTRIBUTED", "DISTRIBUTION", "POST_DEPLOYMENT_15D", "MONTHLY_MONITORING"].includes(s);
+
 const LaptopPipeline = () => {
   const navigate = useNavigate();
    const NgoDetails = JSON.parse(localStorage.getItem("_AuthSama_")) || [];
@@ -197,25 +214,23 @@ const LaptopPipeline = () => {
 
     switch (stage.title) {
       case "Pickup Requested":
-        // data = selectedOrganization ? filteredPickups.filter(p => p.Status === "Pending") :
-        //   pickups.filter(p => p.Status === "Pending");
-        data = filteredLaptopData.filter(item => item.Status === "Pickup Requested");
+        data = filteredLaptopData.filter((item) =>
+          isPickupStatus(normalizePipelineStatus(item.Status))
+        );
         title = "Pending Pickup Requests";
         break;
 
       case "Refurbishment":
-        data = filteredLaptopData.filter(laptop => {
-          const status = (laptop.Status || "").toLowerCase();
-          return status.includes("refurbished") ||
-            status.includes("to be dispatch") ||
-            status.includes("allocated") ||
-            status.includes("distributed");
-        });
+        data = filteredLaptopData.filter((laptop) =>
+          isRefurbishmentStatus(normalizePipelineStatus(laptop.Status))
+        );
         title = "Laptops in Refurbishment Process";
         break;
 
       case "Distribution":
-        data = filteredLaptopData.filter(item => item.Status === "Distributed");
+        data = filteredLaptopData.filter((item) =>
+          isDistributionStatus(normalizePipelineStatus(item.Status))
+        );
         title = "Distributed Laptops";
         break;
 
@@ -483,29 +498,16 @@ const LaptopPipeline = () => {
   const filteredLaptopData = getFilteredLaptopData();
   const filteredPickups = getFilteredPickups();
   // Calculate counts based on filtered data
-  const refurbishedCountt = filteredLaptopData.reduce((acc, item) => {
-    const status = (item.Status || "").toLowerCase();
-
-    if (status.includes("to be dispatch")) {
-      return acc + 1;
-    }
-
-    if (status.includes("allocated")) {
-      return acc + 1;
-    }
-
-    if (status.includes("distributed")) {
-      return acc + 1;
-    }
-    return acc;
-  }, 0);
-
-  const distributedCountt = filteredLaptopData.filter(
-    item => item.Status === "Distributed"
+  const refurbishedCountt = filteredLaptopData.filter((item) =>
+    isRefurbishmentStatus(normalizePipelineStatus(item.Status))
   ).length;
 
-  const PickupCountt = filteredLaptopData.filter(
-    item => item.Status === "Pickup Requested"
+  const distributedCountt = filteredLaptopData.filter((item) =>
+    isDistributionStatus(normalizePipelineStatus(item.Status))
+  ).length;
+
+  const PickupCountt = filteredLaptopData.filter((item) =>
+    isPickupStatus(normalizePipelineStatus(item.Status))
   ).length;
 
   const filteredTotalLaptops = selectedOrganization ?

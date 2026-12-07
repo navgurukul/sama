@@ -44,7 +44,7 @@ const TableView = ({
   const { donorName } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const [standaloneLaptopData] = useState([]);
+  const [standaloneLaptopData, setStandaloneLaptopData] = useState([]);
   const [standaloneData, setStandaloneData] = useState([]);
   const [standaloneMetricType, setStandaloneMetricType] = useState(null);
   const [page, setPage] = useState(0);
@@ -543,11 +543,8 @@ const TableView = ({
         case "activeUsage":
           apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
           filterFunction = (data) => data.filter(laptop => {
-            const d = parseDateUniversal(laptop["Date"]);
-            if (!d) return false;
-            const diffDays = (Date.now() - d.getTime()) / (1000 * 60 * 60 * 24);
             const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return diffDays <= 15 && (s === "distributed" || s === "distribution" || s === "post deployment 15d" || s === "monthly monitoring");
+            return s === "distributed" || s === "distribution" || s === "post deployment 15d" || s === "monthly monitoring";
           });
           break;
           
@@ -573,8 +570,42 @@ const TableView = ({
           apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
       }
 
-      const res = await fetch(apiUrl);
-      let data = await res.json();
+      let data;
+      if (metric === "activeUsage") {
+        const [laptopRes, rmsRes] = await Promise.all([
+          fetch(apiUrl),
+          fetch("https://rms-api.thesama.in/api/tracking/overview").catch(() => null),
+        ]);
+        data = await laptopRes.json();
+        const laptopRows = Array.isArray(data) ? data : (data?.data || []);
+        if (rmsRes && rmsRes.ok) {
+          try {
+            const rmsOverview = await rmsRes.json();
+            if (Array.isArray(rmsOverview?.clusters)) {
+              const activeSerials = new Set();
+              rmsOverview.clusters.forEach((cluster) => {
+                (cluster.devices || []).forEach((dev) => {
+                  const isRecentlyActive =
+                    dev.activity_status === "active" ||
+                    (typeof dev.days_since_last_sync === "number" && dev.days_since_last_sync <= 7);
+                  if (isRecentlyActive && dev.serial_number) {
+                    activeSerials.add(String(dev.serial_number).trim().toUpperCase());
+                  }
+                });
+              });
+              data = laptopRows.filter((laptop) =>
+                activeSerials.has(String(laptop.ID || "").trim().toUpperCase())
+              );
+              filterFunction = null;
+            }
+          } catch (rmsErr) {
+            console.warn("RMS overview parse warning in TableView:", rmsErr);
+          }
+        }
+      } else {
+        const res = await fetch(apiUrl);
+        data = await res.json();
+      }
 
       if (metric === "learningAnalytics") {
         if (data.pagination && data.pagination.total !== undefined) {
@@ -588,20 +619,90 @@ const TableView = ({
         data = data.filter(ngo => ["Approved", "Delivered", "Dispatched"].includes(ngo.Status));
 
         if (metric === "ngosServed") {
+          const laptopStatsByNgo = {};
           try {
-            const laptopRes = await fetch(`${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`);
-            const laptopData = await laptopRes.json();
+            const laptopRes = await fetch(
+              `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData&fields=Allocated%20To,Last%20Delivery%20Date,Status`
+            );
+            const laptopPayload = await laptopRes.json();
+            const laptopRows = Array.isArray(laptopPayload)
+              ? laptopPayload
+              : (Array.isArray(laptopPayload?.data) ? laptopPayload.data : []);
+            setStandaloneLaptopData(laptopRows);
 
-            data = data.filter(ngo => {
-              const hasLaptops = laptopData.some(laptop =>
-                String(laptop["Allocated To"] || "").trim().toLowerCase() ===
-                String(ngo.organizationName || "").trim().toLowerCase()
-              );
-              return hasLaptops;
+            laptopRows.forEach((laptop) => {
+              const key = String(laptop["Allocated To"] || "").trim().toLowerCase();
+              if (!key) return;
+              if (!laptopStatsByNgo[key]) {
+                laptopStatsByNgo[key] = { count: 0, maxDeliveryTs: null };
+              }
+              laptopStatsByNgo[key].count += 1;
+              const rawDel = laptop["Last Delivery Date"];
+              if (rawDel) {
+                const parsed = parseDateUniversal(rawDel) || new Date(rawDel);
+                if (parsed && !isNaN(parsed.getTime())) {
+                  const ts = parsed.getTime();
+                  if (!laptopStatsByNgo[key].maxDeliveryTs || ts > laptopStatsByNgo[key].maxDeliveryTs) {
+                    laptopStatsByNgo[key].maxDeliveryTs = ts;
+                  }
+                }
+              }
             });
           } catch (error) {
             console.error('Error fetching laptop data for NGOs:', error);
           }
+
+          const formatDisplayDate = (val) => {
+            if (!val) return null;
+            const parsed = val instanceof Date ? val : (parseDateUniversal(val) || new Date(val));
+            if (!parsed || isNaN(parsed.getTime())) return null;
+            return parsed.toLocaleDateString('en-GB', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+            });
+          };
+
+          data = data.map((ngo) => {
+            const key = String(ngo.organizationName || ngo.name || "").trim().toLowerCase();
+            const statsForNgo = laptopStatsByNgo[key] || { count: 0, maxDeliveryTs: null };
+            const allocatedCount = statsForNgo.count;
+            const approvedCount = parseInt(ngo.approved_quantity, 10) || 0;
+            const requestedCount = parseInt(ngo["Laptop require"], 10) || 0;
+            const statusNorm = String(ngo.Status || ngo.status || "").trim().toLowerCase();
+            const laptopCount =
+              statusNorm === "approved"
+                ? (approvedCount > 0 ? Math.max(allocatedCount, approvedCount) : (allocatedCount > 0 ? allocatedCount : requestedCount))
+                : (allocatedCount > 0 ? allocatedCount : (approvedCount || requestedCount));
+
+            // Use beneficiary count shared by the NGO while filing the form (without '+'); otherwise fall back to 1:19 ratio
+            const rawShared = ngo.beneficiariesCount ?? ngo.beneficiaries_count;
+            const sharedStr = rawShared !== null && rawShared !== undefined ? String(rawShared).trim() : "";
+            const cleanedNumMatch = sharedStr.match(/^(\d[\d,]*)\s*\+?$/);
+            const parsedSharedNum = cleanedNumMatch ? parseInt(cleanedNumMatch[1].replace(/,/g, ""), 10) : 0;
+            const beneficiaries =
+              parsedSharedNum > 0
+                ? parsedSharedNum.toLocaleString('en-IN')
+                : (laptopCount * 19).toLocaleString('en-IN');
+
+            // Resolve last delivery date for Delivered / Dispatched NGOs (or any NGO with a recorded date)
+            let lastDelivery = "N/A";
+            if (statsForNgo.maxDeliveryTs) {
+              lastDelivery = formatDisplayDate(new Date(statsForNgo.maxDeliveryTs)) || "N/A";
+            } else if (statusNorm === "delivered" || statusNorm === "dispatched") {
+              lastDelivery =
+                formatDisplayDate(ngo.delivery_date || ngo.lastDelivery) ||
+                formatDisplayDate(ngo.dispatch_date) ||
+                "N/A";
+            }
+
+            return {
+              ...ngo,
+              laptopCount,
+              beneficiaries,
+              lastDelivery,
+            };
+          });
         }
       }
       if (metric === "pickupRequests" && filterFunction) {
@@ -1215,12 +1316,21 @@ const TableView = ({
       //   ));
       case "ngosServed":
         return currentData.map((partner, index) => {
-          // Calculate laptop count for this NGO
-          const laptopCount = standaloneLaptopData ?
-            standaloneLaptopData.filter(laptop =>
-              String(laptop["Allocated To"] || "").trim().toLowerCase() ===
-              String(partner.organizationName || "").trim().toLowerCase()
-            ).length : 0;
+          const laptopCount =
+            typeof partner.laptopCount === "number"
+              ? partner.laptopCount
+              : standaloneLaptopData
+                ? standaloneLaptopData.filter(laptop =>
+                    String(laptop["Allocated To"] || "").trim().toLowerCase() ===
+                    String(partner.organizationName || "").trim().toLowerCase()
+                  ).length
+                : 0;
+
+          const rawShared = partner.beneficiaries ?? partner.beneficiariesCount ?? partner.beneficiaries_count;
+          const beneficiariesDisplay =
+            rawShared !== null && rawShared !== undefined && String(rawShared).trim() !== ""
+              ? rawShared
+              : (laptopCount * 19).toLocaleString('en-IN');
 
           return (
             <TableRow key={index} hover>
@@ -1235,7 +1345,7 @@ const TableView = ({
                 />
               </TableCell>
               <TableCell>{laptopCount}</TableCell>
-              <TableCell>{partner.beneficiaries || 'N/A'}</TableCell>
+              <TableCell>{beneficiariesDisplay}</TableCell>
               <TableCell>{partner.lastDelivery || 'N/A'}</TableCell>
             </TableRow>
           );

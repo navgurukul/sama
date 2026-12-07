@@ -48,6 +48,7 @@ const AdminNgo = () => {
     purpose: "",
     location: "",
     status: "",
+    donor: "",
   });
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = React.useState(0);
@@ -57,6 +58,8 @@ const AdminNgo = () => {
     laptopsRequired: [],
     purpose: [],
     location: [],
+    status: [],
+    donor: [],
   });
 
   const [editStatus, setEditStatus] = useState(false);
@@ -102,12 +105,22 @@ const AdminNgo = () => {
           "Delivered",
           "Rejected",
         ]; // Set status options manually
+        const donorOptions = [
+          ...new Set(
+            data
+              .map((item) => String(item["Doner"] || "").trim())
+              .filter(
+                (d) => d && !["null", "none", "n/a", "-"].includes(d.toLowerCase())
+              )
+          ),
+        ].sort((a, b) => a.localeCompare(b));
 
         setFilterOptions({
           laptopsRequired: laptopsRequiredOptions,
           purpose: purposeOptions,
           location: locationOptions,
           status: statusOptions,
+          donor: donorOptions,
         });
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -118,6 +131,7 @@ const AdminNgo = () => {
 
   const handleFilterChange = (e) => {
     setFilters({ ...filters, [e.target.name]: e.target.value });
+    setPage(0);
   };
 
   const handleSearchChange = (e) => {
@@ -237,7 +251,9 @@ const AdminNgo = () => {
         ngo["Laptop require"] === filters.laptopsRequired) &&
       (filters.purpose === "" || (ngo.expectedOutcome || ngo.primaryUse || "").trim() === filters.purpose) &&
       (filters.location === "" || ngo.location === filters.location) &&
-      (filters.status === "" || ngo.Status === filters.status)
+      (filters.status === "" || ngo.Status === filters.status) &&
+      (filters.donor === "" ||
+        String(ngo["Doner"] || "").trim().toLowerCase() === filters.donor.toLowerCase())
     );
   });
 
@@ -431,6 +447,26 @@ const AdminNgo = () => {
                 >
                   <MenuItem value="">All</MenuItem>
                   {filterOptions.status.map((option) => (
+                    <MenuItem key={option} value={option}>
+                      {option}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControl sx={classes.FormControl}>
+                <InputLabel id="donor-filter-label">
+                  Donor
+                </InputLabel>
+                <Select
+                  labelId="donor-filter-label"
+                  id="donor-filter-select"
+                  label="Donor"
+                  value={filters.donor}
+                  onChange={handleFilterChange}
+                  name="donor"
+                >
+                  <MenuItem value="">All</MenuItem>
+                  {(filterOptions.donor || []).map((option) => (
                     <MenuItem key={option} value={option}>
                       {option}
                     </MenuItem>

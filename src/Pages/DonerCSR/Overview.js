@@ -30,6 +30,7 @@ import {
   TableCell,
   TablePagination,
   CircularProgress,
+  InputAdornment,
 } from '@mui/material';
 import {
   Package,
@@ -53,6 +54,48 @@ import {
 } from 'lucide-react';
 import OverviewHeader from "./OverviewHeader";
 import AfeTracker from "./AfeTracker";
+
+/** Cross-browser date input that shows a dd/mm/yyyy placeholder and calendar icon on Safari when empty. */
+const DateFilterInput = ({ label, value, onChange }) => {
+  const [focused, setFocused] = useState(false);
+  const showDateInput = focused || Boolean(value);
+
+  return (
+    <TextField
+      label={label}
+      type={showDateInput ? "date" : "text"}
+      value={value}
+      onChange={onChange}
+      onFocus={(e) => {
+        setFocused(true);
+        const input = e.target;
+        setTimeout(() => {
+          try {
+            input.showPicker?.();
+          } catch (_) {
+            // Ignore if browser blocks programmatic date picker opening
+          }
+        }, 0);
+      }}
+      onBlur={() => setFocused(false)}
+      placeholder="dd/mm/yyyy"
+      InputLabelProps={{ shrink: true }}
+      InputProps={
+        !showDateInput
+          ? {
+              endAdornment: (
+                <InputAdornment position="end">
+                  <Calendar size={16} color="#1f2937" style={{ pointerEvents: 'none' }} />
+                </InputAdornment>
+              ),
+            }
+          : undefined
+      }
+      size="small"
+      sx={{ minWidth: 165 }}
+    />
+  );
+};
 
 const Overview = () => {
   const { donorName } = useParams();
@@ -235,35 +278,84 @@ const Overview = () => {
         }
 
         let data;
+        let rmsOverview = null;
         try {
-          const res = await fetch(`${apiBase}/api/public/donor-stats?${params.toString()}`);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          data = await res.json();
+          const [statsRes, rmsRes] = await Promise.all([
+            fetch(`${apiBase}/api/public/donor-stats?${params.toString()}`),
+            fetch("https://rms-api.thesama.in/api/tracking/overview").catch(() => null),
+          ]);
+          if (!statsRes.ok) throw new Error(`HTTP ${statsRes.status}`);
+          data = await statsRes.json();
+          if (rmsRes && rmsRes.ok) {
+            rmsOverview = await rmsRes.json().catch(() => null);
+          }
         } catch (fetchErr) {
           if (apiBase !== "https://sama-api.thesama.in") {
-            const fallbackRes = await fetch(`https://sama-api.thesama.in/api/public/donor-stats?${params.toString()}`);
+            const [fallbackRes, rmsRes] = await Promise.all([
+              fetch(`https://sama-api.thesama.in/api/public/donor-stats?${params.toString()}`),
+              fetch("https://rms-api.thesama.in/api/tracking/overview").catch(() => null),
+            ]);
             if (!fallbackRes.ok) throw fetchErr;
             data = await fallbackRes.json();
+            if (rmsRes && rmsRes.ok) {
+              rmsOverview = await rmsRes.json().catch(() => null);
+            }
           } else {
             throw fetchErr;
           }
         }
 
         if (isActive) {
+          const nextRefurbishedCount = data.refurbishedCount || 0;
+          const basePipeline = data.pipeline || {
+            pickupRequested: 0,
+            inTransit: 0,
+            received: 0,
+            onlyLaptopReceived: 0,
+            notWorking: 0,
+            refurbishmentStarted: 0,
+            refurbished: 0,
+            distributed: 0,
+            activeUsage: 0
+          };
+
+          // Option C: True live RMS usage (active in last 7 days from rms-api.thesama.in)
+          let liveActiveUsage = basePipeline.activeUsage || 0;
+          if (rmsOverview && rmsOverview.metrics) {
+            if (!selectedOrganization && typeof rmsOverview.metrics.active_last_7_days === "number") {
+              liveActiveUsage = rmsOverview.metrics.active_last_7_days;
+            } else if (Array.isArray(rmsOverview.clusters)) {
+              const activeSerials = new Set();
+              rmsOverview.clusters.forEach((cluster) => {
+                (cluster.devices || []).forEach((dev) => {
+                  const isRecentlyActive =
+                    dev.activity_status === "active" ||
+                    (typeof dev.days_since_last_sync === "number" && dev.days_since_last_sync <= 7);
+                  if (isRecentlyActive && dev.serial_number) {
+                    activeSerials.add(String(dev.serial_number).trim().toUpperCase());
+                  }
+                });
+              });
+              const matchedSerials = new Set();
+              (data.ngoPartners || []).forEach((partner) => {
+                (partner.laptopDetails || []).forEach((lap) => {
+                  const sn = String(lap.ID || "").trim().toUpperCase();
+                  if (sn && activeSerials.has(sn)) {
+                    matchedSerials.add(sn);
+                  }
+                });
+              });
+              liveActiveUsage = matchedSerials.size;
+            }
+          }
+
           setStats({
             totalLaptops: data.totalLaptops || 0,
-            refurbishedCount: data.refurbishedCount || 0,
-            activeBeneficiaries: data.activeBeneficiaries || 0,
-            pipeline: data.pipeline || {
-              pickupRequested: 0,
-              inTransit: 0,
-              received: 0,
-              onlyLaptopReceived: 0,
-              notWorking: 0,
-              refurbishmentStarted: 0,
-              refurbished: 0,
-              distributed: 0,
-              activeUsage: 0
+            refurbishedCount: nextRefurbishedCount,
+            activeBeneficiaries: nextRefurbishedCount * 19,
+            pipeline: {
+              ...basePipeline,
+              activeUsage: liveActiveUsage,
             },
             recentActivities: data.recentActivities || []
           });
@@ -493,7 +585,6 @@ const Overview = () => {
   const refurbishedCount = stats.refurbishedCount;
   const distributedCount = stats.pipeline.refurbished; // distributed counts map to refurbished stage in UI
   const onlyLaptopReceivedCount = stats.pipeline.onlyLaptopReceived;
-  const successRate = totalLaptops > 0 ? ((refurbishedCount / totalLaptops) * 100).toFixed(2) : 0;
   const ngosServedCount = filteredNgoPartners.filter((partner) => partner.laptops > 0).length;
 
 
@@ -950,21 +1041,15 @@ const Overview = () => {
                   </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-                  <TextField
+                  <DateFilterInput
                     label="Start Date"
-                    type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    InputLabelProps={{ shrink: true }}
-                    size="small"
                   />
-                  <TextField
+                  <DateFilterInput
                     label="End Date"
-                    type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    InputLabelProps={{ shrink: true }}
-                    size="small"
                   />
                   <Button
                     variant="contained"
@@ -1003,9 +1088,8 @@ const Overview = () => {
               <Grid item xs={12} sm={6} md={3}>
                 <MetricCard
                   title="Successfully Refurbished"
-                  value={refurbishedCount.toLocaleString('en-IN')} // need to change this.
-                  subtitle={`${successRate}% success rate`}
-                  // growth="+8.1% from last month"
+                  value={refurbishedCount.toLocaleString('en-IN')}
+                  subtitle="Refurbished & quality checked"
                   icon={CheckCircle}
                   onClick={() => handleMetricClick("successfullyRefurbished")}
                 />
@@ -1196,7 +1280,7 @@ const Overview = () => {
                   pt: 3
                 }}>
                   <Grid container spacing={3}>
-                    <Grid item xs={6} sm={3}>
+                    <Grid item xs={6} sm={6}>
                       <Box
                         sx={{
                           textAlign: 'center',
@@ -1208,46 +1292,7 @@ const Overview = () => {
                         <SummaryMetric label="Total Processed" value={refurbishedCount} />
                       </Box>
                     </Grid>
-                    <Grid item xs={6} sm={3}>
-                      <Box
-                        sx={{
-                          textAlign: 'center',
-                          cursor: 'pointer',
-                          '&:hover': {
-                            '& .metric-value': {
-                              color: 'primary.main',
-                            }
-                          }
-                        }}
-                        onClick={() => {
-                          if (selectedOrganization) {
-                            navigate(`/donorcsr/${selectedOrganization}/table-view?metric=successfullyRefurbished&total=${totalLaptops}&processed=${refurbishedCount}`);
-                          } else {
-                            navigate(`/donorcsr/table-view?metric=successfullyRefurbished&total=${totalLaptops}&processed=${refurbishedCount}`);
-                          }
-                        }}
-                      >
-                        <Typography variant="body2" sx={{ fontSize: 12, color: '#666', mb: 0.5 }}>
-                          Success Rate
-                        </Typography>
-                        <Typography
-                          variant="h6"
-                          className="metric-value"
-                          sx={{
-                            fontSize: 20,
-                            fontWeight: 600,
-                            color: '#4caf50',
-                            transition: 'color 0.2s ease'
-                          }}
-                        >
-                          {`${successRate}%`}
-                        </Typography>
-                      </Box>
-                    </Grid>
-                    {/* <Grid item xs={6} sm={3}>
-                  <SummaryMetric label="Avg. Processing Time" value={`${averageDays} days`} />
-                </Grid> */}
-                    <Grid item xs={6} sm={3}>
+                    <Grid item xs={6} sm={6}>
                       <Box
                         sx={{
                           textAlign: 'center',

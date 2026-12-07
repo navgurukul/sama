@@ -600,16 +600,13 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                     if status:
                         pipeline[status] = row["count"]
 
-                cur.execute(f"""
-                    SELECT COUNT(*) 
-                    FROM {DB_SCHEMA}.laptop_labeling ll
-                    LEFT JOIN {DB_SCHEMA}.{DONOR_TABLE} d ON d.donor_id = ll.donor_id
-                    WHERE (ll.is_deleted_from_sheet = FALSE OR ll.is_deleted_from_sheet IS NULL)
-                      AND ll.status IN ('DISTRIBUTED', 'POST_DEPLOYMENT_15D', 'MONTHLY_MONITORING')
-                      AND ll.last_updated_on >= NOW() - INTERVAL '15 days'
-                      {org_filter_sql} {date_filter_sql}
-                """, params + date_params)
-                active_usage_count = cur.fetchone()["count"]
+                distributed_total = (
+                    pipeline.get("DISTRIBUTED", 0)
+                    + pipeline.get("DISTRIBUTION", 0)
+                    + pipeline.get("POST_DEPLOYMENT_15D", 0)
+                    + pipeline.get("MONTHLY_MONITORING", 0)
+                )
+                active_usage_count = distributed_total
 
                 pipeline_ui = {
                     "pickupRequested": pipeline.get("PICKUP_REQUESTED", 0),
@@ -626,22 +623,13 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                         pipeline.get("TO_BE_DISPATCH", 0) + 
                         pipeline.get("ALLOCATED", 0)
                     ),
-                    "distributed": (
-                        pipeline.get("DISTRIBUTED", 0) + 
-                        pipeline.get("POST_DEPLOYMENT_15D", 0) + 
-                        pipeline.get("MONTHLY_MONITORING", 0)
-                    ),
+                    "distributed": distributed_total,
                     "activeUsage": active_usage_count
                 }
 
                 pre_filter_sql = ""
-                user_filter_sql = ""
                 if orgName:
                     pre_filter_sql = "WHERE LOWER(TRIM(doner)) = LOWER(TRIM(%s))"
-                    user_filter_sql = "WHERE LOWER(TRIM(doner)) = LOWER(TRIM(%s))"
-
-                cur.execute(f"SELECT COALESCE(SUM(number_of_student), 0) FROM {DB_SCHEMA}.preliminary {pre_filter_sql}", [orgName] if orgName else [])
-                prelim_student_count = cur.fetchone()["coalesce"]
 
                 cur.execute(f"SELECT COALESCE(SUM(number_of_female_student), 0) FROM {DB_SCHEMA}.preliminary {pre_filter_sql}", [orgName] if orgName else [])
                 females_reached = cur.fetchone()["coalesce"]
@@ -649,14 +637,8 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                 cur.execute(f"SELECT COALESCE(SUM(number_of_school), 0) FROM {DB_SCHEMA}.preliminary {pre_filter_sql}", [orgName] if orgName else [])
                 schools_reached = cur.fetchone()["coalesce"]
 
-                cur.execute(f"SELECT COUNT(*) FROM {DB_SCHEMA}.userdetails {user_filter_sql}", [orgName] if orgName else [])
-                user_student_count = cur.fetchone()["count"]
-
-                active_beneficiaries = prelim_student_count + user_student_count
-                
-                # Hardcode EATON beneficiaries
-                if orgName and orgName.strip().lower() == "eaton":
-                    active_beneficiaries = 3150
+                # Dynamic 1:19 ratio: 19 active beneficiaries per refurbished laptop across all donors
+                active_beneficiaries = refurbished_count * 19
 
                 ngos = []
                 cur.execute(f"""
@@ -713,60 +695,66 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                         "targetBeneficiaries": target_b
                     })
 
+                # Bulk-fetch per-NGO laptop details, beneficiary counts, and delivery dates in 3 queries
+                # instead of N+1 queries per NGO (dramatically improves /donorcsr/overview load time).
+                cur.execute(f"""
+                    SELECT LOWER(TRIM(allocated_to)) AS ngo_key,
+                           id AS "ID",
+                           COALESCE(donor_company_name, '') AS "Donor Company Name",
+                           manufacturer_model AS "Manufacturer Model",
+                           status AS "Status",
+                           working AS "Working",
+                           last_delivery_date
+                    FROM {DB_SCHEMA}.laptop_labeling
+                    WHERE allocated_to IS NOT NULL AND TRIM(allocated_to) != ''
+                      AND (is_deleted_from_sheet = FALSE OR is_deleted_from_sheet IS NULL)
+                      {date_filter_sql.replace("ll.last_updated_on", "last_updated_on")}
+                """, date_params)
+                laptops_by_ngo: Dict[str, List[Dict[str, Any]]] = {}
+                last_del_by_ngo: Dict[str, Any] = {}
+                for lr in cur.fetchall():
+                    key = lr["ngo_key"]
+                    laptops_by_ngo.setdefault(key, []).append({
+                        "ID": lr["ID"],
+                        "Donor Company Name": lr["Donor Company Name"],
+                        "Manufacturer Model": lr["Manufacturer Model"],
+                        "Status": lr["Status"],
+                        "Working": lr["Working"],
+                    })
+                    if lr["Status"] == "DISTRIBUTED" and lr["last_delivery_date"]:
+                        prev_dt = last_del_by_ngo.get(key)
+                        if prev_dt is None or lr["last_delivery_date"] > prev_dt:
+                            last_del_by_ngo[key] = lr["last_delivery_date"]
+
+                cur.execute(f"""
+                    SELECT LOWER(TRIM(ngo)) AS ngo_key, COUNT(*) AS cnt
+                    FROM {DB_SCHEMA}.userdetails
+                    WHERE ngo IS NOT NULL AND TRIM(ngo) != ''
+                    GROUP BY LOWER(TRIM(ngo))
+                """)
+                users_by_ngo = {r["ngo_key"]: r["cnt"] for r in cur.fetchall()}
+
+                cur.execute(f"""
+                    SELECT LOWER(TRIM(ngoid)) AS ngo_key, COALESCE(SUM(number_of_student), 0) AS cnt
+                    FROM {DB_SCHEMA}.preliminary
+                    WHERE ngoid IS NOT NULL AND TRIM(ngoid) != ''
+                    GROUP BY LOWER(TRIM(ngoid))
+                """)
+                prelim_by_ngo = {r["ngo_key"]: r["cnt"] for r in cur.fetchall()}
+
                 ngo_partners = []
                 for ngo in ngos:
                     ngo_id_str = str(ngo["id"])
                     ngo_name_str = ngo["ngo_name"]
-                    
+
                     if orgName and ngo["donor"] and orgName.lower() != ngo["donor"].lower():
                         continue
 
-                    cur.execute(f"""
-                        SELECT COUNT(*) 
-                        FROM {DB_SCHEMA}.laptop_labeling
-                        WHERE LOWER(TRIM(allocated_to)) = LOWER(TRIM(%s))
-                          AND (is_deleted_from_sheet = FALSE OR is_deleted_from_sheet IS NULL)
-                          {date_filter_sql.replace("ll.last_updated_on", "last_updated_on")}
-                    """, [ngo_name_str] + date_params)
-                    ngo_laptops = cur.fetchone()["count"]
-
-                    cur.execute(f"""
-                        SELECT COUNT(*) 
-                        FROM {DB_SCHEMA}.userdetails
-                        WHERE LOWER(TRIM(ngo)) = LOWER(TRIM(%s))
-                    """, (ngo_name_str,))
-                    ngo_users_count = cur.fetchone()["count"]
-
-                    cur.execute(f"""
-                        SELECT COALESCE(SUM(number_of_student), 0) 
-                        FROM {DB_SCHEMA}.preliminary
-                        WHERE LOWER(TRIM(ngoid)) = LOWER(TRIM(%s))
-                    """, (ngo_name_str,))
-                    ngo_prelim_count = cur.fetchone()["coalesce"]
-
-                    total_ngo_beneficiaries = ngo_users_count + ngo_prelim_count
-
-                    cur.execute(f"""
-                        SELECT MAX(last_delivery_date) 
-                        FROM {DB_SCHEMA}.laptop_labeling
-                        WHERE LOWER(TRIM(allocated_to)) = LOWER(TRIM(%s))
-                          AND status = 'DISTRIBUTED'
-                          AND (is_deleted_from_sheet = FALSE OR is_deleted_from_sheet IS NULL)
-                    """, (ngo_name_str,))
-                    last_del = cur.fetchone()["max"]
-
-                    cur.execute(f"""
-                        SELECT id AS "ID", 
-                               COALESCE(donor_company_name, '') AS "Donor Company Name",
-                               manufacturer_model AS "Manufacturer Model",
-                               status AS "Status",
-                               working AS "Working"
-                        FROM {DB_SCHEMA}.laptop_labeling
-                        WHERE LOWER(TRIM(allocated_to)) = LOWER(TRIM(%s))
-                          AND (is_deleted_from_sheet = FALSE OR is_deleted_from_sheet IS NULL)
-                          {date_filter_sql.replace("ll.last_updated_on", "last_updated_on")}
-                    """, [ngo_name_str] + date_params)
-                    laptop_details = [dict(r) for r in cur.fetchall()]
+                    ngo_key = ngo_name_str.strip().lower()
+                    laptop_details = laptops_by_ngo.get(ngo_key, [])
+                    ngo_laptops = len(laptop_details)
+                    total_ngo_beneficiaries = users_by_ngo.get(ngo_key, 0) + prelim_by_ngo.get(ngo_key, 0)
+                    last_del = last_del_by_ngo.get(ngo_key)
 
                     ngo_partners.append({
                         "id": ngo_id_str,
