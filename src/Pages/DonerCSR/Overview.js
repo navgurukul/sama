@@ -1205,12 +1205,12 @@ const Overview = () => {
                     },
                     {
                       icon: Laptop,
-                      title: "Ready To Be Processed",
-                      subtitle: "Refurbishment will begin shortly.",
-                      count: `${stats.pipeline.onlyLaptopReceived} laptops`,
+                      title: "Refurbishment & Testing",
+                      subtitle: "Under refurbishment & testing",
+                      count: `${stats.pipeline.refurbishmentStarted} laptops`,
                       bgColor: "#e8f5e8",
                       iconColor: "#388e3c",
-                      stepType: "onlyLaptopReceived"
+                      stepType: "refurbishmentStarted"
                     },
 
                     {
@@ -1224,21 +1224,21 @@ const Overview = () => {
                     },
                     {
                       icon: Settings,
-                      title: "Refurbishment Started",
-                      subtitle: "Under processing",
-                      count: `${stats.pipeline.refurbishmentStarted} laptops`,
+                      title: "QC Check",
+                      subtitle: "Quality check in progress",
+                      count: `${stats.pipeline.qcCheck ?? 0} laptops`,
                       bgColor: "#e0f7fa",
                       iconColor: "#0097a7",
-                      stepType: "refurbishmentStarted"
+                      stepType: "qcCheck"
                     },
                     {
                       icon: CheckCircle,
-                      title: "Laptop Refurbished",
-                      subtitle: "Repair completed",
-                      count: `${stats.pipeline.refurbished} laptops`,
+                      title: "Allocated",
+                      subtitle: "Allocated for dispatch",
+                      count: `${stats.pipeline.allocated ?? 0} laptops`,
                       bgColor: "#f3e5f5",
                       iconColor: "#7b1fa2",
-                      stepType: "refurbished"
+                      stepType: "allocated"
                     },
                     {
                       icon: UserCheck,
