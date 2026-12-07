@@ -122,10 +122,16 @@ const TableView = ({
         case "Distributed":
         case "Allocated":
           filteredData = data.filter(laptop => {
-            const statusMatch = laptop.Status === activity.status;
-            const allocatedMatch = laptop["Allocated To"]?.trim() === activity.allocatedTo;
-            const matches = statusMatch && allocatedMatch;
-            return matches;
+            const status = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
+            const actStatus = (activity.status || "").trim().toLowerCase().replace(/_/g, " ");
+            const statusMatch =
+              actStatus === "distributed"
+                ? (status === "distributed" || status === "distribution")
+                : status === actStatus;
+            const allocatedMatch =
+              String(laptop["Allocated To"] || "").trim().toLowerCase() ===
+              String(activity.allocatedTo || "").trim().toLowerCase();
+            return statusMatch && allocatedMatch;
           });
           break;
 
@@ -199,6 +205,13 @@ const TableView = ({
          
           return within24Hours;
         });
+      }
+      // Match the exact team member who performed the activity (if specified)
+      if (activity.updatedBy && activity.updatedBy !== "System" && activity.status !== "Pickup Request") {
+        const targetUpdater = String(activity.updatedBy).trim().toLowerCase();
+        filteredData = filteredData.filter(item =>
+          String(item["Last Updated By"] || "").trim().toLowerCase() === targetUpdater
+        );
       }
       // Apply donor filter if applicable
       if (donorName) {

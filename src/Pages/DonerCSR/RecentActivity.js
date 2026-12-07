@@ -36,7 +36,19 @@ const RecentActivity = ({
                     <>
                         {(showAllActivities ? recentActivities : recentActivities.slice(0, 5)).map(
                             (activity, index) => (
-                                <Box key={index} mb={2} onClick={() => onActivityClick(activity)}>
+                                <Box
+                                    key={index}
+                                    mb={2}
+                                    onClick={() => onActivityClick(activity)}
+                                    sx={{
+                                        cursor: "pointer",
+                                        p: 0.75,
+                                        mx: -0.75,
+                                        borderRadius: 1,
+                                        transition: "background-color 0.15s ease",
+                                        "&:hover": { backgroundColor: "#f8fafc" },
+                                    }}
+                                >
                                     <Box display="flex" alignItems="center" mb={1}>
                                         <Avatar
                                             sx={{
