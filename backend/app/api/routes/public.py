@@ -580,7 +580,7 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                     FROM {DB_SCHEMA}.laptop_labeling ll
                     LEFT JOIN {DB_SCHEMA}.{DONOR_TABLE} d ON d.donor_id = ll.donor_id
                     WHERE (ll.is_deleted_from_sheet = FALSE OR ll.is_deleted_from_sheet IS NULL)
-                      AND ll.status IN ('LAPTOP_REFURBISHED', 'QC_CHECK', 'TO_BE_DISPATCH', 'ALLOCATED', 'DISTRIBUTED', 'POST_DEPLOYMENT_15D', 'MONTHLY_MONITORING')
+                      AND ll.status IN ('LAPTOP_REFURBISHED', 'QC_CHECK', 'TO_BE_DISPATCH', 'ALLOCATED', 'DISTRIBUTED', 'DISTRIBUTION', 'POST_DEPLOYMENT_15D', 'MONTHLY_MONITORING')
                       {org_filter_sql} {date_filter_sql}
                 """, params + date_params)
                 refurbished_count = cur.fetchone()["count"]
@@ -608,19 +608,24 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                 )
                 active_usage_count = distributed_total
 
+                refurb_testing_count = pipeline.get("REFURBISHMENT_TESTING", 0) + pipeline.get("REFURBISHMENT_STARTED", 0)
+                qc_check_count = pipeline.get("QC_CHECK", 0)
+                allocated_count = (
+                    pipeline.get("ALLOCATED", 0)
+                    + pipeline.get("LAPTOP_REFURBISHED", 0)
+                    + pipeline.get("TO_BE_DISPATCH", 0)
+                )
+
                 pipeline_ui = {
                     "pickupRequested": pipeline.get("PICKUP_REQUESTED", 0),
                     "inTransit": pipeline.get("IN_TRANSIT", 0),
                     "received": pipeline.get("LAPTOP_RECEIVED", 0),
                     "onlyLaptopReceived": pipeline.get("LAPTOP_RECEIVED", 0),
                     "notWorking": pipeline.get("NOT_WORKING", 0),
-                    "refurbishmentStarted": pipeline.get("REFURBISHMENT_TESTING", 0) + pipeline.get("REFURBISHMENT_STARTED", 0),
-                    "refurbished": (
-                        pipeline.get("LAPTOP_REFURBISHED", 0) + 
-                        pipeline.get("QC_CHECK", 0) + 
-                        pipeline.get("TO_BE_DISPATCH", 0) + 
-                        pipeline.get("ALLOCATED", 0)
-                    ),
+                    "refurbishmentStarted": refurb_testing_count,
+                    "qcCheck": qc_check_count,
+                    "allocated": allocated_count,
+                    "refurbished": qc_check_count + allocated_count,
                     "distributed": distributed_total,
                     "activeUsage": active_usage_count
                 }

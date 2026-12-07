@@ -447,7 +447,12 @@ const TableView = ({
           apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
           filterFunction = (data) => data.filter(laptop => {
             const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "laptop refurbished" || s === "qc check";
+            return (
+              s === "laptop refurbished" ||
+              s === "qc check" ||
+              s === "to be dispatch" ||
+              s === "allocated"
+            );
           });
           break;
         case "successfullyRefurbished":
@@ -510,18 +515,25 @@ const TableView = ({
             return s === "to be dispatch" || s === "ready";
           });
           break;
+        case "qcCheck":
+          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
+          filterFunction = (data) => data.filter(laptop => {
+            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
+            return s === "qc check";
+          });
+          break;
         case "allocated":
           apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
           filterFunction = (data) => data.filter(laptop => {
             const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "allocated";
+            return s === "allocated" || s === "laptop refurbished" || s === "to be dispatch";
           });
           break;
         case "distributed":
           apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
           filterFunction = (data) => data.filter(laptop => {
             const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "distributed" || s === "distribution";
+            return s === "distributed" || s === "distribution" || s === "post deployment 15d" || s === "monthly monitoring";
           });
           break;
         case "activeUsage":
@@ -1022,6 +1034,7 @@ const TableView = ({
       case "inTransit":
       case "received":
       case "refurbishmentStarted":
+      case "qcCheck":
       case "toBeDispatch":
       case "allocated":
       case "distributed":
@@ -1128,6 +1141,8 @@ const TableView = ({
         return "Not Working Laptops Data";
       case "refurbishmentStarted":
         return "Laptops Under Refurbishment Data";
+      case "qcCheck":
+        return "QC Check Laptops Data";
       case "toBeDispatch":
         return "Laptops Ready for Dispatch Data";  
       case "allocated":
@@ -1275,6 +1290,7 @@ const TableView = ({
       case "inTransit":
       case "received":
       case "refurbishmentStarted":
+      case "qcCheck":
       case "toBeDispatch":
       case "allocated":
       case "distributed":
