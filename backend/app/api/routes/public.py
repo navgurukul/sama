@@ -611,9 +611,7 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                 pipeline_ui = {
                     "pickupRequested": pipeline.get("PICKUP_REQUESTED", 0),
                     "inTransit": pipeline.get("IN_TRANSIT", 0),
-                    "received": (
-                        total_laptops - pipeline.get("PICKUP_REQUESTED", 0) - pipeline.get("IN_TRANSIT", 0)
-                    ),
+                    "received": pipeline.get("LAPTOP_RECEIVED", 0),
                     "onlyLaptopReceived": pipeline.get("LAPTOP_RECEIVED", 0),
                     "notWorking": pipeline.get("NOT_WORKING", 0),
                     "refurbishmentStarted": pipeline.get("REFURBISHMENT_TESTING", 0) + pipeline.get("REFURBISHMENT_STARTED", 0),

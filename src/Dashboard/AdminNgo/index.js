@@ -106,13 +106,14 @@ const AdminNgo = () => {
           "Rejected",
         ]; // Set status options manually
         const donorOptions = [
-          ...new Set(
-            data
+          ...new Set([
+            ...AssociatedDoner,
+            ...data
               .map((item) => String(item["Doner"] || "").trim())
               .filter(
                 (d) => d && !["null", "none", "n/a", "-"].includes(d.toLowerCase())
-              )
-          ),
+              ),
+          ]),
         ].sort((a, b) => a.localeCompare(b));
 
         setFilterOptions({
