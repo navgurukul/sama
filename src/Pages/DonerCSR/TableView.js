@@ -346,8 +346,10 @@ const TableView = ({
         // Filter NGO data first
         const ngoRes = await fetch(`${process.env.REACT_APP_NgoInformationApi}?type=registration`);
         const ngoData = await ngoRes.json();
-        const filteredNgos = ngoData.data.filter(ngo => 
-          String(ngo.Doner || ngo.Donor || "").trim().toLowerCase() === filterDonorName
+        const filteredNgos = ngoData.data.filter(ngo =>
+          String(ngo.Doner || ngo.Donor || "")
+            .split(",")
+            .some((d) => d.trim().toLowerCase() === filterDonorName)
         );
         
         const ngoIds = filteredNgos.map(ngo => String(ngo.Id).trim());
@@ -732,7 +734,9 @@ const TableView = ({
             data = data.filter(
               (ngo) =>
                 ngo.hasDonorLaptops ||
-                String(ngo.Doner || ngo.Donor || "").trim().toLowerCase() === donorFilterLower
+                String(ngo.Doner || ngo.Donor || "")
+                  .split(",")
+                  .some((d) => d.trim().toLowerCase() === donorFilterLower)
             );
             // Include schools/NGOs that received laptops from this donor even if not in external_registered_ngo
             Object.entries(laptopStatsByNgo).forEach(([key, statsForNgo]) => {
@@ -771,8 +775,12 @@ const TableView = ({
         data = filterFunction(data);
       }
       if (donorName && metric === "ngoPartners") {
+        const target = donorName.trim().toLowerCase();
         data = data.filter(ngo =>
-          String(ngo.Doner || ngo.Donor || "").trim().toLowerCase() === donorName.toLowerCase()
+          ngo.hasDonorLaptops ||
+          String(ngo.Doner || ngo.Donor || "")
+            .split(",")
+            .some((d) => d.trim().toLowerCase() === target)
         );
       }
       setStandaloneData(data || []);

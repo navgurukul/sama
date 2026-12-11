@@ -75,6 +75,12 @@ const AdminNgo = () => {
   const dialogRef = useRef(null);
   const NgoType = ["1 to one", "1 to many"];
   const AssociatedDoner = ["Accenture", "Amazon", "Eaton", "S&P Global"];
+  const [availableDonors, setAvailableDonors] = useState(AssociatedDoner);
+  const parseDonorList = (val) =>
+    String(val || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter((s) => s && !["null", "none", "n/a", "-"].includes(s.toLowerCase()));
 
 
   useEffect(() => {
@@ -105,16 +111,17 @@ const AdminNgo = () => {
           "Delivered",
           "Rejected",
         ]; // Set status options manually
+        const backendDonors = Array.isArray(response.data?.availableDonors)
+          ? response.data.availableDonors
+          : [];
         const donorOptions = [
           ...new Set([
             ...AssociatedDoner,
-            ...data
-              .map((item) => String(item["Doner"] || "").trim())
-              .filter(
-                (d) => d && !["null", "none", "n/a", "-"].includes(d.toLowerCase())
-              ),
+            ...backendDonors.flatMap((d) => parseDonorList(d)),
+            ...data.flatMap((item) => parseDonorList(item["Doner"])),
           ]),
         ].sort((a, b) => a.localeCompare(b));
+        setAvailableDonors(donorOptions);
 
         setFilterOptions({
           laptopsRequired: laptopsRequiredOptions,
@@ -254,7 +261,9 @@ const AdminNgo = () => {
       (filters.location === "" || ngo.location === filters.location) &&
       (filters.status === "" || ngo.Status === filters.status) &&
       (filters.donor === "" ||
-        String(ngo["Doner"] || "").trim().toLowerCase() === filters.donor.toLowerCase())
+        parseDonorList(ngo["Doner"]).some(
+          (d) => d.toLowerCase() === filters.donor.toLowerCase()
+        ))
     );
   });
 
@@ -288,11 +297,16 @@ const AdminNgo = () => {
       setOpen(false);
       return;
     }
-    if (ngoIdToChange && donor) {
+    if (ngoIdToChange && donor !== null) {
       await sendToBackend(ngoIdToChange, donor); // Send data to backend
       setNgoData((prev) =>
         prev.map((n) => (n.Id === ngoIdToChange ? { ...n, Doner: donor } : n))
       );
+      setDonorSelections((prev) => {
+        const next = { ...prev };
+        delete next[ngoIdToChange];
+        return next;
+      });
       setOpen(false);
       setEditStatus((prev) => !prev);
     }
@@ -676,25 +690,27 @@ const AdminNgo = () => {
                         )}
                       </TableCell>
                       <>
-                        <TableCell sx={classes.tablecell}>
+                        <TableCell sx={classes.tablecell} onClick={(e) => e.stopPropagation()}>
                           <FormControl fullWidth>
                             <Select
-                              disabled={isAdminViewOnly()}
-                              value={ngo["Doner"] || donorSelections[ngo.Id] || ""}
-                              IconComponent={isAdminViewOnly() ? () => null : undefined}
+                              value={
+                                Array.isArray(ngo.laptopDonors) && ngo.laptopDonors.length > 0
+                                  ? ngo.laptopDonors[0]
+                                  : ""
+                              }
+                              displayEmpty
+                              disabled={!Array.isArray(ngo.laptopDonors) || ngo.laptopDonors.length === 0}
+                              renderValue={() =>
+                                Array.isArray(ngo.laptopDonors) && ngo.laptopDonors.length > 0
+                                  ? ngo.laptopDonors.join(", ")
+                                  : ""
+                              }
                               onChange={(e) => {
-                                if (isAdminViewOnly()) return;
                                 e.stopPropagation();
                                 e.preventDefault();
-                                const val = e.target.value;
-                                setDonorSelections(prev => ({
-                                  ...prev,
-                                  [ngo.Id]: val
-                                }));
-                                handleDonerChange(ngo.Id, val);
                               }}
                             >
-                              {AssociatedDoner.map((option) => (
+                              {(ngo.laptopDonors || []).map((option) => (
                                 <MenuItem key={option} value={option} onClick={(e) => e.stopPropagation()}>
                                   {option}
                                 </MenuItem>
@@ -782,13 +798,36 @@ const AdminNgo = () => {
           </Button>
         </DialogActions>
       </Dialog>
-      <Dialog open={open} onClose={() => setOpen(false)}>
+      <Dialog
+        open={open}
+        onClose={() => {
+          setDonorSelections((prev) => {
+            const next = { ...prev };
+            delete next[ngoIdToChange];
+            return next;
+          });
+          setOpen(false);
+        }}
+      >
         <DialogTitle>Confirm Selection</DialogTitle>
         <DialogContent>
-          Are you sure you want to assign "{donor}" as the donor?
+          {donor
+            ? `Are you sure you want to assign "${donor}" as the donor?`
+            : "Are you sure you want to clear the assigned donor(s)?"}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpen(false)}>Cancel</Button>
+          <Button
+            onClick={() => {
+              setDonorSelections((prev) => {
+                const next = { ...prev };
+                delete next[ngoIdToChange];
+                return next;
+              });
+              setOpen(false);
+            }}
+          >
+            Cancel
+          </Button>
           <Button onClick={handleDonerConfirm} color="primary">
             Confirm
           </Button>

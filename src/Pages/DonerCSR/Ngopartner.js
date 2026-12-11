@@ -179,8 +179,17 @@ const Ngopartner = () => {
         setNgoPartner(partners);
         setFilteredNgoPartner(partners);
 
-        // collect donor names for dropdown
-        const orgs = [...new Set(partners.map(partner => partner.donor))].sort();
+        // collect donor names for dropdown (splitting multi-donor strings)
+        const orgs = [
+          ...new Set(
+            partners.flatMap((partner) =>
+              String(partner.donor || "")
+                .split(",")
+                .map((d) => d.trim())
+                .filter((d) => d && d !== "Unknown Donor")
+            )
+          ),
+        ].sort();
         setUniqueOrganizations(orgs);
 
       } catch (err) {
@@ -196,7 +205,9 @@ const Ngopartner = () => {
     if (selectedOrganization) {
       const targetDonor = selectedOrganization.trim().toLowerCase();
       const filtered = ngoPartner.filter((partner) => {
-        const ngoDonorMatch = String(partner.donor || "").trim().toLowerCase() === targetDonor;
+        const ngoDonorMatch = String(partner.donor || "")
+          .split(",")
+          .some((d) => d.trim().toLowerCase() === targetDonor);
         const laptopDonorMatch = (partner.laptops || []).some(
           (lap) => String(lap["Donor Company Name"] || "").trim().toLowerCase() === targetDonor
         );
