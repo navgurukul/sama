@@ -61,6 +61,8 @@ const TableView = ({
   const [selectedNgoFilter, setSelectedNgoFilter] = useState('');
   const [selectedStateFilter, setSelectedStateFilter] = useState('');
   const [selectedPartnerFilter, setSelectedPartnerFilter] = useState('');
+  const [selectedSchoolFilter, setSelectedSchoolFilter] = useState('');
+  const [learningTab, setLearningTab] = useState(0);
   const [, setTotalLearningRecords] = useState(0);
   const [fullLearningData, setFullLearningData] = useState([]);
   const [sortBy] = useState('');
@@ -819,6 +821,7 @@ const TableView = ({
       const matchNgo = !selectedNgoFilter || item.ngo_name === selectedNgoFilter;
       const matchState = !selectedStateFilter || item.state === selectedStateFilter;
       const matchPartner = !selectedPartnerFilter || item.partner_name === selectedPartnerFilter;
+      const matchSchool = !selectedSchoolFilter || (item.school_name && item.school_name.trim() === selectedSchoolFilter);
 
       let matchDate = true;
       if (learningStartDate || learningEndDate) {
@@ -841,16 +844,91 @@ const TableView = ({
         }
       }
 
-      return matchNgo && matchState && matchPartner && matchDate;
+      return matchNgo && matchState && matchPartner && matchSchool && matchDate;
     });
   };
 
   const filteredLearningData = getFilteredLearningData();
 
+  const buildSchoolWiseSummary = (rows) => {
+    const schoolMap = new Map();
+    (rows || []).forEach(item => {
+      const schoolName = (item.school_name || "").trim() || "Unknown School";
+      const ngoName = (item.ngo_name || "").trim() || "-";
+      const state = (item.state || "").trim() || "-";
+      const district = (item.district || "").trim() || "-";
+      const key = `${schoolName.toLowerCase()}__${ngoName.toLowerCase()}__${state.toLowerCase()}__${district.toLowerCase()}`;
+
+      if (!schoolMap.has(key)) {
+        schoolMap.set(key, {
+          key,
+          schoolName,
+          ngoName,
+          partnerName: (item.partner_name || "").trim() || "-",
+          stateDistrict: `${state}, ${district}`,
+          devices: new Set(),
+          students: new Set(),
+          totalSessions: 0,
+          completedSessions: 0,
+          totalVideo: 0,
+          videoCount: 0,
+          totalQuiz: 0,
+          quizCount: 0,
+        });
+      }
+
+      const entry = schoolMap.get(key);
+      entry.totalSessions += 1;
+      if (item.session_completed_flag) entry.completedSessions += 1;
+      if (item.device_id !== undefined && item.device_id !== null && String(item.device_id).trim() !== "") {
+        entry.devices.add(String(item.device_id).trim());
+      }
+      if (item.avatar_name && String(item.avatar_name).trim() !== "") {
+        entry.students.add(String(item.avatar_name).trim());
+      }
+      if (item.video_completion_rate !== undefined && item.video_completion_rate !== null) {
+        const v = parseFloat(String(item.video_completion_rate).replace('%', ''));
+        if (!isNaN(v)) {
+          entry.totalVideo += v;
+          entry.videoCount += 1;
+        }
+      }
+      if (item.quiz_accuracy_percentage !== undefined && item.quiz_accuracy_percentage !== null) {
+        const q = parseFloat(String(item.quiz_accuracy_percentage).replace('%', ''));
+        if (!isNaN(q)) {
+          entry.totalQuiz += q;
+          entry.quizCount += 1;
+        }
+      }
+    });
+
+    return Array.from(schoolMap.values())
+      .map(entry => ({
+        ...entry,
+        deviceCount: entry.devices.size,
+        studentCount: entry.students.size,
+        avgVideoCompletion: entry.videoCount > 0 ? Math.round((entry.totalVideo / entry.videoCount) * 100) / 100 : 0,
+        avgQuizAccuracy: entry.quizCount > 0 ? Math.round((entry.totalQuiz / entry.quizCount) * 100) / 100 : 0,
+      }))
+      .sort((a, b) => b.totalSessions - a.totalSessions || a.schoolName.localeCompare(b.schoolName));
+  };
+
+  const schoolWiseSummary = displayMetricType === "learningAnalytics" ? buildSchoolWiseSummary(filteredLearningData) : [];
+
   const activeSourceData = displayMetricType === "learningAnalytics" ? safeFullLearningData : safeDisplayData;
   const uniquePartners = [...new Set(activeSourceData.map(item => item?.partner_name).filter(Boolean))].sort();
   const uniqueNgos = [...new Set(activeSourceData.map(item => item?.ngo_name).filter(Boolean))].sort();
   const uniqueStates = [...new Set(activeSourceData.map(item => item?.state).filter(Boolean))].sort();
+  const uniqueSchools = [...new Set(
+    activeSourceData
+      .filter(item =>
+        (!selectedPartnerFilter || item?.partner_name === selectedPartnerFilter) &&
+        (!selectedNgoFilter || item?.ngo_name === selectedNgoFilter) &&
+        (!selectedStateFilter || item?.state === selectedStateFilter)
+      )
+      .map(item => item?.school_name?.trim())
+      .filter(Boolean)
+  )].sort();
 
   const getLearningAnalyticsMetrics = (analyticsData) => {
     if (!analyticsData || analyticsData.length === 0) {
@@ -1004,7 +1082,20 @@ const TableView = ({
   const getTableHeaders = () => {
     switch (displayMetricType) {
       case "learningAnalytics":
-        return (
+        return learningTab === 1 ? (
+          <>
+            <TableCell sx={{ fontWeight: "bold" }}>School Name</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>NGO Name</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Partner Name</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>State & District</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Devices</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Students</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Total Sessions</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Completed</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Avg Video Completion %</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Avg Quiz Accuracy %</TableCell>
+          </>
+        ) : (
           <>
             <TableCell sx={{ fontWeight: "bold" }}>Tour ID</TableCell>
             <TableCell sx={{ fontWeight: "bold" }}>Device ID</TableCell>
@@ -1201,7 +1292,9 @@ const TableView = ({
   };
 
   const renderTableRows = () => {
-    let dataToDisplay = displayMetricType === "learningAnalytics" ? filteredLearningData : safeDisplayData;
+    let dataToDisplay = displayMetricType === "learningAnalytics"
+      ? (learningTab === 1 ? schoolWiseSummary : filteredLearningData)
+      : safeDisplayData;
     
     if (displayMetricType === "activeBeneficiaries") {
       dataToDisplay = activeTab === 0 ? (Array.isArray(userData) ? userData : []) : (Array.isArray(preData) ? preData : []);
@@ -1210,6 +1303,33 @@ const TableView = ({
     const currentData = (dataToDisplay || []).slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
 
     if (displayMetricType === "learningAnalytics") {
+      if (learningTab === 1) {
+        return (currentData || []).map((row) => (
+          <TableRow
+            key={row.key}
+            hover
+            onClick={() => {
+              if (row.schoolName !== "Unknown School") {
+                setSelectedSchoolFilter(row.schoolName);
+              }
+              setLearningTab(0);
+              setPage(0);
+            }}
+            sx={{ cursor: 'pointer' }}
+          >
+            <TableCell sx={{ fontWeight: 600, color: '#2e7d32' }}>{row.schoolName}</TableCell>
+            <TableCell>{row.ngoName}</TableCell>
+            <TableCell>{row.partnerName}</TableCell>
+            <TableCell>{row.stateDistrict}</TableCell>
+            <TableCell>{row.deviceCount}</TableCell>
+            <TableCell>{row.studentCount}</TableCell>
+            <TableCell>{row.totalSessions}</TableCell>
+            <TableCell>{row.completedSessions}</TableCell>
+            <TableCell>{`${row.avgVideoCompletion}%`}</TableCell>
+            <TableCell>{`${row.avgQuizAccuracy}%`}</TableCell>
+          </TableRow>
+        ));
+      }
       return (currentData || []).map((item, index) => (
         <TableRow key={item.id || index} hover>
           <TableCell>{item.tour_id || "-"}</TableCell>
@@ -1467,6 +1587,7 @@ const TableView = ({
               value={selectedPartnerFilter}
               onChange={(e) => {
                 setSelectedPartnerFilter(e.target.value);
+                setSelectedSchoolFilter('');
                 setPage(0);
               }}
               size="small"
@@ -1486,6 +1607,7 @@ const TableView = ({
               value={selectedNgoFilter}
               onChange={(e) => {
                 setSelectedNgoFilter(e.target.value);
+                setSelectedSchoolFilter('');
                 setPage(0);
               }}
               size="small"
@@ -1505,6 +1627,7 @@ const TableView = ({
               value={selectedStateFilter}
               onChange={(e) => {
                 setSelectedStateFilter(e.target.value);
+                setSelectedSchoolFilter('');
                 setPage(0);
               }}
               size="small"
@@ -1518,21 +1641,64 @@ const TableView = ({
               ))}
             </TextField>
 
+            <TextField
+              select
+              label="School"
+              value={selectedSchoolFilter}
+              onChange={(e) => {
+                setSelectedSchoolFilter(e.target.value);
+                setPage(0);
+              }}
+              size="small"
+              sx={{ minWidth: 150 }}
+              SelectProps={{ native: true }}
+              InputLabelProps={{ shrink: true }}
+            >
+              <option value="">All Schools</option>
+              {uniqueSchools.map(school => (
+                <option key={school} value={school}>{school}</option>
+              ))}
+            </TextField>
+
             <Button
               variant="contained"
               onClick={() => {
+                if (learningTab === 1) {
+                  const headers = [
+                    'School Name', 'NGO Name', 'Partner Name', 'State & District',
+                    'Devices', 'Students', 'Total Sessions', 'Completed',
+                    'Avg Video Completion %', 'Avg Quiz Accuracy %'
+                  ];
+                  const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                  const csvRows = [
+                    headers.join(','),
+                    ...schoolWiseSummary.map(r => [
+                      r.schoolName, r.ngoName, r.partnerName, r.stateDistrict,
+                      r.deviceCount, r.studentCount, r.totalSessions, r.completedSessions,
+                      `${r.avgVideoCompletion}%`, `${r.avgQuizAccuracy}%`
+                    ].map(escapeCsv).join(','))
+                  ];
+                  const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                  const link = document.createElement('a');
+                  link.href = URL.createObjectURL(blob);
+                  link.download = 'school_wise_learning_analytics.csv';
+                  link.click();
+                  URL.revokeObjectURL(link.href);
+                  return;
+                }
                 let url = 'https://rms-api.thesama.in/api/afe/export-csv';
                 const params = [];
                 if (learningStartDate) params.push(`startDate=${learningStartDate}`);
                 if (learningEndDate) params.push(`endDate=${learningEndDate}`);
                 if (selectedNgoFilter) params.push(`ngoId=${encodeURIComponent(selectedNgoFilter)}`);
+                if (selectedSchoolFilter) params.push(`schoolName=${encodeURIComponent(selectedSchoolFilter)}`);
                 if (params.length > 0) url += `?${params.join('&')}`;
                 window.open(url, '_blank');
               }}
               size="medium"
               sx={{ textTransform: 'none' }}
             >
-              Download CSV
+              {learningTab === 1 ? 'Download School CSV' : 'Download CSV'}
             </Button>
           </Box>
         )}
@@ -1559,13 +1725,35 @@ const TableView = ({
             </Box>
           )}
 
+          {displayMetricType === "learningAnalytics" && (
+            <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+              <Tabs
+                value={learningTab}
+                onChange={(e, newValue) => {
+                  setLearningTab(newValue);
+                  setPage(0);
+                }}
+                sx={{
+                  '& .MuiTab-root': {
+                    textTransform: 'none',
+                    minWidth: 140,
+                  }
+                }}
+              >
+                <Tab label="Session Logs" />
+                <Tab label={`School-wise Summary (${schoolWiseSummary.length})`} />
+              </Tabs>
+            </Box>
+          )}
+
           <Box sx={{ mb: 2 }}>
             <Typography variant="body2" color="text.secondary">
-              Total Records: {
+              {displayMetricType === "learningAnalytics" && learningTab === 1 ? "Total Schools: " : "Total Records: "}
+              {
                 displayMetricType === "activeBeneficiaries" 
                   ? (activeTab === 0 ? userData.length : preData.length)
                   : displayMetricType === "learningAnalytics"
-                    ? filteredLearningData.length
+                    ? (learningTab === 1 ? schoolWiseSummary.length : filteredLearningData.length)
                     : displayData?.length || 0
               }
             </Typography>
@@ -1580,7 +1768,7 @@ const TableView = ({
             <TableBody>
               {(displayMetricType === "activeBeneficiaries" ? 
                 (activeTab === 0 ? (Array.isArray(userData) ? userData.length : 0) : (Array.isArray(preData) ? preData.length : 0)) : 
-                 (displayMetricType === "learningAnalytics" ? filteredLearningData.length : safeDisplayData.length)) > 0 ? (
+                 (displayMetricType === "learningAnalytics" ? (learningTab === 1 ? schoolWiseSummary.length : filteredLearningData.length) : safeDisplayData.length)) > 0 ? (
                 renderTableRows()
               ) : (
                 <TableRow>
@@ -1605,7 +1793,7 @@ const TableView = ({
                 return activeTab === 0 ? (Array.isArray(userData) ? userData.length : 0) : (Array.isArray(preData) ? preData.length : 0);
               }
               if (displayMetricType === "learningAnalytics") {
-                return filteredLearningData.length;
+                return learningTab === 1 ? schoolWiseSummary.length : filteredLearningData.length;
               }
               return safeDisplayData.length;
             })()}
