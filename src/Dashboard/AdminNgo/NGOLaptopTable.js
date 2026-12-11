@@ -27,6 +27,7 @@ import {
   Button
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
+import { resolveApiUrl } from '../../api/config';
 
 function NGOLaptopTable({ ngoData }) {
   const [selectedNgoId, setSelectedNgoId] = useState('');
@@ -84,8 +85,9 @@ function NGOLaptopTable({ ngoData }) {
       setError(null);
 
       try {
+        const ngoApiUrl = resolveApiUrl(process.env.REACT_APP_NgoInformationApi, 'ngo-exec');
         const response = await fetch(
-          `${process.env.REACT_APP_NgoInformationApi}?type=laptopinfo&id=${selectedNgoId}`
+          `${ngoApiUrl}?type=laptopinfo&id=${encodeURIComponent(selectedNgoId)}`
         );
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         const result = await response.json();
