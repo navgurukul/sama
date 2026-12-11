@@ -700,18 +700,22 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
 
                 # Bulk-fetch per-NGO laptop details, beneficiary counts, and delivery dates in 4 queries
                 # instead of N+1 queries per NGO (dramatically improves /donorcsr/overview load time).
+                # When orgName is filtered, scope laptops_by_ngo to that donor so each donor dashboard
+                # counts only its own laptops per NGO (preventing multi-donor over-counting).
                 cur.execute(f"""
-                    SELECT LOWER(TRIM(allocated_to)) AS ngo_key,
-                           id AS "ID",
-                           COALESCE(donor_company_name, '') AS "Donor Company Name",
-                           manufacturer_model AS "Manufacturer Model",
-                           status AS "Status",
-                           working AS "Working"
-                    FROM {DB_SCHEMA}.laptop_labeling
-                    WHERE allocated_to IS NOT NULL AND TRIM(allocated_to) != ''
-                      AND (is_deleted_from_sheet = FALSE OR is_deleted_from_sheet IS NULL)
-                      {date_filter_sql.replace("ll.last_updated_on", "last_updated_on")}
-                """, date_params)
+                    SELECT LOWER(TRIM(ll.allocated_to)) AS ngo_key,
+                           ll.id AS "ID",
+                           COALESCE(d.donor_company, ll.donor_company_name, '') AS "Donor Company Name",
+                           ll.manufacturer_model AS "Manufacturer Model",
+                           ll.status AS "Status",
+                           ll.working AS "Working"
+                    FROM {DB_SCHEMA}.laptop_labeling ll
+                    LEFT JOIN {DB_SCHEMA}.{DONOR_TABLE} d ON d.donor_id = ll.donor_id
+                    WHERE ll.allocated_to IS NOT NULL AND TRIM(ll.allocated_to) != ''
+                      AND (ll.is_deleted_from_sheet = FALSE OR ll.is_deleted_from_sheet IS NULL)
+                      {org_filter_sql}
+                      {date_filter_sql}
+                """, params + date_params)
                 laptops_by_ngo: Dict[str, List[Dict[str, Any]]] = {}
                 for lr in cur.fetchall():
                     key = lr["ngo_key"]
@@ -752,16 +756,24 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                 prelim_by_ngo = {r["ngo_key"]: r["cnt"] for r in cur.fetchall()}
 
                 ngo_partners = []
+                org_filter_lower = orgName.strip().lower() if orgName else ""
                 for ngo in ngos:
                     ngo_id_str = str(ngo["id"])
                     ngo_name_str = ngo["ngo_name"]
 
-                    if orgName and ngo["donor"] and orgName.lower() != ngo["donor"].lower():
-                        continue
-
                     ngo_key = ngo_name_str.strip().lower()
                     laptop_details = laptops_by_ngo.get(ngo_key, [])
                     ngo_laptops = len(laptop_details)
+
+                    if org_filter_lower:
+                        donor_tokens = {
+                            d.strip().lower()
+                            for d in str(ngo["donor"] or "").split(",")
+                            if d.strip()
+                        }
+                        if ngo_laptops == 0 and org_filter_lower not in donor_tokens:
+                            continue
+
                     total_ngo_beneficiaries = users_by_ngo.get(ngo_key, 0) + prelim_by_ngo.get(ngo_key, 0)
                     last_del = last_del_by_ngo.get(ngo_key)
 

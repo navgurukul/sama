@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
 from ..common.payload import _type_from_request
+from ..core.config import DONOR_TABLE
 from ..core.db import DB_SCHEMA, get_conn
 from ..core.security import (
     Principal,
@@ -347,6 +348,76 @@ def _load_registration_list(org_filter: Optional[str]) -> Dict[str, Any]:
                 )
                 for item in all_data:
                     item.pop("_sort_ts", None)
+
+                # Enrich each NGO's Doner list with actual donors from laptop_labeling
+                # without modifying stored DB values, and expose all active donors.
+                _DONOR_DISPLAY_OVERRIDES = {
+                    "s&p global": "S&P Global",
+                    "sg analytics": "SG Analytics",
+                    "amazon - ng": "Amazon - NG",
+                }
+
+                def _format_donor_display(raw: str) -> str:
+                    clean = str(raw or "").strip()
+                    if not clean:
+                        return ""
+                    low = clean.lower()
+                    if low in _DONOR_DISPLAY_OVERRIDES:
+                        return _DONOR_DISPLAY_OVERRIDES[low]
+                    return clean.title() if clean.isupper() else clean
+
+                def _merge_donors(manual_val: Any, laptop_donors: List[str]) -> str:
+                    seen: Dict[str, str] = {}
+                    for part in str(manual_val or "").split(","):
+                        d = _format_donor_display(part)
+                        if d and d.lower() not in {"null", "none", "n/a", "-"} and d.lower() not in seen:
+                            seen[d.lower()] = d
+                    for part in laptop_donors:
+                        d = _format_donor_display(part)
+                        if d and d.lower() not in {"null", "none", "n/a", "-", "test donor"} and d.lower() not in seen:
+                            seen[d.lower()] = d
+                    return ", ".join(seen.values())
+
+                available_donors_map: Dict[str, str] = {}
+                try:
+                    cur.execute(
+                        f"""
+                        SELECT
+                            LOWER(TRIM(ll.allocated_to)) AS ngo_key,
+                            COALESCE(NULLIF(TRIM(d.donor_company), ''), NULLIF(TRIM(ll.donor_company_name), '')) AS donor_name
+                        FROM {DB_SCHEMA}.laptop_labeling ll
+                        LEFT JOIN {DB_SCHEMA}.{DONOR_TABLE} d ON d.donor_id = ll.donor_id
+                        WHERE COALESCE(TRIM(ll.allocated_to), '') <> ''
+                          AND (ll.is_deleted_from_sheet = FALSE OR ll.is_deleted_from_sheet IS NULL)
+                          AND COALESCE(NULLIF(TRIM(d.donor_company), ''), NULLIF(TRIM(ll.donor_company_name), '')) IS NOT NULL
+                        GROUP BY LOWER(TRIM(ll.allocated_to)),
+                                 COALESCE(NULLIF(TRIM(d.donor_company), ''), NULLIF(TRIM(ll.donor_company_name), ''))
+                        """
+                    )
+                    laptop_donors_by_ngo: Dict[str, List[str]] = {}
+                    for lr in cur.fetchall():
+                        d_disp = _format_donor_display(lr["donor_name"])
+                        if d_disp and d_disp.lower() != "test donor":
+                            laptop_donors_by_ngo.setdefault(lr["ngo_key"], []).append(d_disp)
+                            available_donors_map.setdefault(d_disp.lower(), d_disp)
+
+                    cur.execute(f"SELECT DISTINCT donor_company FROM {DB_SCHEMA}.{DONOR_TABLE} WHERE COALESCE(TRIM(donor_company), '') <> ''")
+                    for dr in cur.fetchall():
+                        d_disp = _format_donor_display(dr["donor_company"])
+                        if d_disp and d_disp.lower() != "test donor":
+                            available_donors_map.setdefault(d_disp.lower(), d_disp)
+
+                    for item in all_data:
+                        org_key = str(item.get("organizationName") or "").strip().lower()
+                        extra_donors = sorted(laptop_donors_by_ngo.get(org_key, []), key=lambda s: s.lower())
+                        item["laptopDonors"] = extra_donors
+                        merged = _merge_donors(item.get("Doner"), extra_donors)
+                        if merged:
+                            item["Doner"] = merged
+                except Exception as donor_err:
+                    print(f"Non-fatal donor enrichment error: {donor_err}")
+
+                data_json["availableDonors"] = sorted(available_donors_map.values(), key=lambda s: s.lower())
 
                 if org_filter:
                     data_json["data"] = [x for x in all_data if str(x.get("Id", "")) == org_filter or str(x.get("displayId", "")) == org_filter]
