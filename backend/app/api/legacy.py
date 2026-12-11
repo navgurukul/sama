@@ -487,6 +487,19 @@ def ngo_exec_get(request: Request) -> Any:
                     )
                     ngo = cur.fetchone()
                     ngo_name = ngo["organization_name"] if ngo else ""
+                    if not ngo_name:
+                        cur.execute(
+                            f"""
+                            SELECT ngo_name
+                            FROM {DB_SCHEMA}.ngo_requests
+                            WHERE lower(coalesce(display_id, '')) = lower(%s)
+                            LIMIT 1
+                            """,
+                            (ngo_id,),
+                        )
+                        req_ngo = cur.fetchone()
+                        if req_ngo:
+                            ngo_name = req_ngo["ngo_name"] or ""
 
                     cur.execute(
                         f"""
@@ -510,11 +523,12 @@ def ngo_exec_get(request: Request) -> Any:
                             l.comment_for_issues,
                             l.batch
                         FROM {DB_SCHEMA}.laptop_labeling l
-                                                WHERE trim(coalesce(l.allocated_to, '')) <> ''
-                                                    AND lower(l.allocated_to) IN (lower(%s), lower(%s))
+                        WHERE trim(coalesce(l.allocated_to, '')) <> ''
+                          AND (l.is_deleted_from_sheet = FALSE OR l.is_deleted_from_sheet IS NULL)
+                          AND lower(trim(l.allocated_to)) IN (lower(trim(%s)), lower(trim(%s)))
                         ORDER BY l.id
                         """,
-                                (ngo_id, ngo_name),
+                        (ngo_id, ngo_name),
                     )
                     rows = cur.fetchall()
 
@@ -537,6 +551,8 @@ def ngo_exec_get(request: Request) -> Any:
                     "Inventory Location": row["inventory_location"] or "",
                     "Status": row["status"] or "",
                     "Battery Capacity": row["battery_capacity"],
+                    "Allocated To": row["allocated_to"] or "",
+                    "Assigned To": row["assigned_to"] or "",
                     "Date of laptop Assignment": row["last_updated_on"].isoformat() if row["last_updated_on"] else "",
                     "MajorIssue": split_issues(row["major_issues"]),
                     "MinorIssue": split_issues(row["minor_issues"]),

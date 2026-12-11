@@ -11,6 +11,7 @@ import axios from "axios";
 import { useParams } from "react-router-dom";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import Update from "../AdminNgo/assets/upload.png";
+import { resolveApiUrl } from "../../api/config";
 
 const Document = ({ngoData, id}) => {
   const [documents, setDocuments] = useState(null);
@@ -21,12 +22,17 @@ const Document = ({ngoData, id}) => {
 
   // Fetch documents
   useEffect(() => {
+    if (!id) return;
+    const ngoApiUrl = resolveApiUrl(process.env.REACT_APP_NgoInformationApi, "ngo-exec");
     axios
       .get(
-        `${process.env.REACT_APP_NgoInformationApi}?type=MultipleDocsGet&&userId=${id}`
+        `${ngoApiUrl}?type=MultipleDocsGet&userId=${encodeURIComponent(id)}`
       )
       .then((response) => setDocuments(response.data))
-      .catch((error) => console.error("Error fetching documents:", error));
+      .catch((error) => {
+        console.error("Error fetching documents:", error);
+        setDocuments({ isDataAvailable: false });
+      });
   }, [id]);
 
   if (!documents) {
@@ -55,7 +61,7 @@ const Document = ({ngoData, id}) => {
     .filter(
       (key) =>
         !["isDataAvailable", "User-Id", "NGO Name", "subfolderId"].includes(key) &&
-        documents[key].link // Only include documents that have a link
+        documents[key]?.link // Only include documents that have a link
     );
 
   return (
