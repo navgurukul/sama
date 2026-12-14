@@ -616,8 +616,31 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                     + pipeline.get("TO_BE_DISPATCH", 0)
                 )
 
+                # Include pending pickup requests from sama_ops.pickup in Pickup Requested
+                pickup_where = ["UPPER(COALESCE(status, '')) = 'PENDING'"]
+                pickup_params: List[Any] = []
+                if orgName:
+                    pickup_where.append("LOWER(TRIM(donor_company)) = LOWER(TRIM(%s))")
+                    pickup_params.append(orgName)
+                if startDate and endDate:
+                    pickup_where.append("current_date_time::date BETWEEN %s::date AND %s::date")
+                    pickup_params.extend([startDate, endDate])
+                elif startDate:
+                    pickup_where.append("current_date_time::date >= %s::date")
+                    pickup_params.append(startDate)
+                elif endDate:
+                    pickup_where.append("current_date_time::date <= %s::date")
+                    pickup_params.append(endDate)
+
+                cur.execute(f"""
+                    SELECT COALESCE(SUM(number_of_laptops), 0) AS cnt
+                    FROM {DB_SCHEMA}.pickup
+                    WHERE {' AND '.join(pickup_where)}
+                """, pickup_params)
+                pending_pickup_laptops = int(cur.fetchone()["cnt"] or 0)
+
                 pipeline_ui = {
-                    "pickupRequested": pipeline.get("PICKUP_REQUESTED", 0),
+                    "pickupRequested": pipeline.get("PICKUP_REQUESTED", 0) + pending_pickup_laptops,
                     "inTransit": pipeline.get("IN_TRANSIT", 0),
                     "received": pipeline.get("LAPTOP_RECEIVED", 0),
                     "onlyLaptopReceived": pipeline.get("LAPTOP_RECEIVED", 0),

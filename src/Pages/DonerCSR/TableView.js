@@ -485,10 +485,10 @@ const TableView = ({
           });
           break;
         case "pickupRequests":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "pickup requested";
+          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=pickupget`;
+          filterFunction = (data) => data.filter(item => {
+            const s = (item.Status || "").trim().toLowerCase();
+            return s === "pending" || s === "pickup requested";
           });
           break;
         case "inTransit":
@@ -1139,11 +1139,24 @@ const TableView = ({
           </>
         );
 
+      case "pickupRequests":
+        return (
+          <>
+            <TableCell sx={{ fontWeight: "bold" }}>Pickup ID</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Donor Company</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>POC Name</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Contact</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Laptops</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Location</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Pickup By</TableCell>
+            <TableCell sx={{ fontWeight: "bold" }}>Status</TableCell>
+          </>
+        );
+
       case "totalLaptops":
       case "refurbished":
       case "successfullyRefurbished":
       case "notWorking":
-      case "pickupRequests":
       case "inTransit":
       case "received":
       case "refurbishmentStarted":
@@ -1424,11 +1437,31 @@ const TableView = ({
           ));
         }
 
+      case "pickupRequests":
+        return currentData.map((row, index) => (
+          <TableRow key={row["Pickup ID"] || index} hover>
+            <TableCell>{row["Pickup ID"] || "N/A"}</TableCell>
+            <TableCell>{row["Donor Company"] || "N/A"}</TableCell>
+            <TableCell>{row["POC Name"] || "N/A"}</TableCell>
+            <TableCell>{row["POC Contact"] || "N/A"}</TableCell>
+            <TableCell>{row["Number of Laptops"] ?? 0}</TableCell>
+            <TableCell>{row["Pickup Location"] || "N/A"}</TableCell>
+            <TableCell>{row["Pickup By"] || "N/A"}</TableCell>
+            <TableCell>
+              <Chip
+                label={row["Status"] || "Pending"}
+                size="small"
+                color="warning"
+                variant="outlined"
+              />
+            </TableCell>
+          </TableRow>
+        ));
+
       case "totalLaptops":
       case "refurbished":
       case "successfullyRefurbished":
       case "notWorking":
-      case "pickupRequests":
       case "inTransit":
       case "received":
       case "refurbishmentStarted":

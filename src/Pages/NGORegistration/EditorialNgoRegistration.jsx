@@ -2062,7 +2062,7 @@ export default function EditorialNgoRegistration() {
                           {/* 22. impactReport */}
                           <div className={`fld ${errors.impactReport ? 'has-err' : ''}`}>
                             <label>
-                              Please share any impact reports or documentation related to your previous projects
+                              Please share any impact reports or documentation related to your previous projects<span className="req"> *</span>
                             </label>
                             <div
                               className="file-upload-box"
