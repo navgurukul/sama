@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import { ThemeProvider } from "@mui/material/styles";
 import theme from './theme/theme';
@@ -92,19 +92,39 @@ const RouteLoadingFallback = () => (
   </div>
 );
 
+// A phone browser set to "Desktop site" lays pages out about 980px wide and shrinks them.
+// Returns the scale that gives the newsletter the phone's real width back, or 1 otherwise.
+const phoneScale = () => {
+  const laidOut = document.documentElement.clientWidth;
+  const portrait = window.innerHeight >= window.innerWidth;
+  const { width, height } = window.screen;
+  const real = portrait ? Math.min(width, height) : Math.max(width, height);
+  const isPhone = Math.min(width, height) < 600 && navigator.maxTouchPoints > 0;
+  return isPhone && laidOut > real * 1.3 ? laidOut / real : 1;
+};
+
 const SamaNewsletter = () => {
+  const [scale, setScale] = useState(phoneScale);
+
   useEffect(() => {
     document.title = "Sama Monthly · December 2026";
+    const update = () => setScale(phoneScale());
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
   }, []);
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: '#FBFAF7' }}>
+      {/* aria-label, not title: browsers show a title as a tooltip over the whole page */}
+      {/* eslint-disable-next-line jsx-a11y/iframe-has-title */}
       <iframe
         src="/sama-newsletter/index.html"
-        title="Sama Monthly · December 2026"
+        aria-label="Sama Monthly · December 2026"
         style={{
-          width: '100%',
-          height: '100%',
+          width: `${100 / scale}%`,
+          height: `${100 / scale}%`,
+          transform: scale === 1 ? undefined : `scale(${scale})`,
+          transformOrigin: '0 0',
           border: 'none',
           margin: 0,
           padding: 0,
@@ -149,7 +169,7 @@ function App() {
               <Route path="/ngo-information" element={<EditorialCorporate />} />
               <Route path="/statutory-disclosures" element={<EditorialCorporate />} />
               <Route path="/about" element={<Navigate to="/" replace />} />
-              <Route path="/sama-newsletter" element={<SamaNewsletter />} />
+              <Route path="/sama-newsletter/*" element={<SamaNewsletter />} />
               <Route path="/sama-quarterly" element={<Navigate to="/sama-newsletter" replace />} />
               {/* Private: new-joinee onboarding journey (Sama staff only: ops + admin) */}
               <Route path="/onboarding" element={
