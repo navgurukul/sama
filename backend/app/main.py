@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .api import legacy
-from .api.routes import afe, health, ngos, public, rms, schools, uploads, webhooks
+from .api.routes import afe, health, newsletter, ngos, public, rms, schools, uploads, webhooks
 from .core.db import close_pool
 from .core.logging import RequestContextMiddleware
 from .core.security import AUTH_REQUIRED_HEADER, validate_settings
@@ -46,7 +46,7 @@ app.add_middleware(
 )
 
 # Order matters only where paths overlap; it matches the original route order.
-for module in (uploads, health, afe, legacy, schools, rms, public, webhooks, ngos):
+for module in (uploads, health, afe, legacy, schools, rms, public, newsletter, webhooks, ngos):
     app.include_router(module.router)
 
 
