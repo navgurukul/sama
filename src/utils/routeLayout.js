@@ -3,7 +3,7 @@
  * applies to a given pathname for SmartHeader and SmartFooter.
  */
 
-const HIDDEN_CHROME_PREFIXES = ['/sama-quarterly', '/onboarding'];
+const HIDDEN_CHROME_PREFIXES = ['/sama-newsletter', '/sama-quarterly', '/onboarding'];
 
 const EDITORIAL_ONLY_PREFIXES = [
   '/login',

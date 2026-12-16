@@ -43,21 +43,28 @@ const rules = [
         condition: null,
       }))
     ),
+  // The newsletter's old address, for links already shared.
+  ...variants("/sama-quarterly").map((source) => ({
+    source,
+    target: "/sama-newsletter",
+    status: "301",
+    condition: null,
+  })),
   {
-    source: "/sama-quarterly/index.html",
-    target: "/sama-quarterly",
+    source: "/sama-newsletter/index.html",
+    target: "/sama-newsletter",
     status: "301",
     condition: null,
   },
   {
-    source: "/sama-quarterly",
-    target: "/sama-quarterly/index.html",
+    source: "/sama-newsletter",
+    target: "/sama-newsletter/index.html",
     status: "200",
     condition: null,
   },
   {
-    source: "/sama-quarterly/",
-    target: "/sama-quarterly/index.html",
+    source: "/sama-newsletter/",
+    target: "/sama-newsletter/index.html",
     status: "200",
     condition: null,
   },
