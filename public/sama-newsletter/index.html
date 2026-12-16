@@ -5,15 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <base href="/sama-newsletter/">
 <title>Sama Monthly · December 2026</title>
+<meta name="color-scheme" content="only light">
 <meta name="description" content="Sama in 2026: What a laptop made possible. The December 2026 edition from Sama Digital Foundation.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="/favicon-32x32.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
-:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* always light, like the rest of thesama.in; "only" also stops Chrome's automatic darkening */
+:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}
 img{max-width:100%}
@@ -28,20 +30,9 @@ img{max-width:100%}
   --tile:#FFFFFF; --on-media:#FFFFFF; --shade:rgba(29,22,12,.62);
   --wash:#EBF1E9; --ring:conic-gradient(from 210deg,#5C785A,#9C9265,#B4582F,#B25F65,#5C785A);
   --display:"Montserrat","Helvetica Neue",Arial,sans-serif;
-  --serif:"Newsreader","Iowan Old Style",Georgia,serif;
   --body:"Lato",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --r:14px;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#16130D; --card:#1F1B14; --paper:#29241A; --line:#383124;
-  --ink:#F5F2ED; --text:#D8D1C4; --muted:#A79E8E;
-  --sage:#93B190; --sage-ink:#A9C4A6; --sage-soft:#2C3A2A; --moss:#C2B886; --rust:#DD875D; --rose:#D88A90;
-  --band:#2C2316; --band-2:#100D08; --tile:#F5F2ED; --shade:rgba(0,0,0,.7); --wash:#1D241B; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#16130D; --card:#1F1B14; --paper:#29241A; --line:#383124;
-  --ink:#F5F2ED; --text:#D8D1C4; --muted:#A79E8E;
-  --sage:#93B190; --sage-ink:#A9C4A6; --sage-soft:#2C3A2A; --moss:#C2B886; --rust:#DD875D; --rose:#D88A90;
-  --band:#2C2316; --band-2:#100D08; --tile:#F5F2ED; --shade:rgba(0,0,0,.7); --wash:#1D241B; color-scheme:dark}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 74px)}
@@ -49,7 +40,7 @@ body{background:var(--bg);color:var(--text);font:16px/1.6 var(--body);-webkit-fo
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
 h1,h2,h3{font-family:var(--display);color:var(--ink);letter-spacing:-.03em;line-height:1.08;margin:0;text-wrap:balance}
 h2{font-size:clamp(26px,5.4vw,40px);font-weight:700}
-h2 em,h1 em,.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--sage)}
+h2 em,h1 em,.it{font-style:normal;color:var(--sage-ink)}
 p{margin:0}
 a{color:inherit}
 button{font:inherit;color:inherit}
@@ -57,7 +48,6 @@ img{display:block;max-width:100%}
 :focus-visible{outline:2.5px solid var(--sage);outline-offset:3px;border-radius:6px}
 .gut{padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
 .wrap{max-width:var(--w);margin:0 auto}
-.eyebrow{font:700 11px/1.2 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--sage-ink)}
 .lede{font-size:17px;color:var(--text);max-width:62ch}
 .muted{color:var(--muted)}
 .small{font-size:13px;color:var(--muted)}
@@ -74,11 +64,8 @@ body.is-deep .skim-only{display:none}
 .bar-in{display:flex;align-items:center;gap:12px;height:58px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
 .brand img{height:26px;width:auto}
-.brand .logo-d{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand .logo-l{display:none}:root:not([data-theme="light"]) .brand .logo-d{display:block}}
-:root[data-theme="dark"] .brand .logo-l{display:none}:root[data-theme="dark"] .brand .logo-d{display:block}
 @media (max-width:419px){.brand span{display:none}}
-.brand span{font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--sage-ink);background:var(--sage-soft);white-space:nowrap;border-radius:99px;padding:5px 10px}
+.brand span{font:700 12px var(--display);color:var(--sage-ink);background:var(--sage-soft);white-space:nowrap;border-radius:99px;padding:5px 10px}
 .bar .grow{flex:1}
 .mode{display:inline-flex;background:var(--paper);border-radius:99px;padding:3px;border:1px solid var(--line)}
 .mode button{border:0;background:none;padding:7px 12px;border-radius:99px;font:700 12.5px var(--display);color:var(--muted);cursor:pointer;white-space:nowrap}
@@ -107,8 +94,8 @@ body.is-deep .skim-only{display:none}
 /* hero */
 .hero{padding-block:34px 18px}
 .hero-grid{display:grid;gap:22px}
-.hero h1{font-size:clamp(40px,10vw,84px);font-weight:800;letter-spacing:-.045em;line-height:.98}
-.hero h1 em{display:block;font-size:.6em;line-height:1.05;margin-top:.12em;letter-spacing:-.02em}
+.hero h1{font-size:clamp(38px,10vw,72px);font-weight:800;letter-spacing:-.035em;line-height:1.06}
+.hero h1 em{display:block;font-size:.72em;font-weight:700;letter-spacing:-.03em;line-height:1.14;margin-top:.14em}
 .hero .lede{margin-top:2px}
 .hero-main{display:flex;flex-direction:column;gap:18px;min-width:0}
 .sixty{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 8px;display:flex;flex-direction:column;min-width:0}
@@ -135,10 +122,12 @@ body.is-deep .skim-only{display:none}
 .hl span{font:600 11.5px/1.2 var(--display);color:var(--ink);text-align:center}
 
 /* stories: card grid + viewer */
-@media (min-width:960px){.hero-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:stretch;gap:48px}.hero h1{font-size:clamp(58px,6.5vw,104px)}.hero .lede{font-size:clamp(17px,1.35vw,20px)}.hero{padding-block:44px 24px}.sixty{padding:26px 28px 12px}.sixty h3{font-size:20px}.sixty li{font-size:clamp(15px,1.15vw,17px);line-height:1.5}.hl{gap:22px}.hl button{width:96px}.hl .ring{width:92px;height:92px}.hl span{font-size:13px}.hero-main .hl{margin-top:auto;padding-bottom:0}}
+@media (min-width:960px){.hero-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:stretch;gap:48px}.hero h1{font-size:clamp(46px,5vw,84px)}.hero h1 em{font-size:.57em}.hero .lede{font-size:clamp(17px,1.35vw,20px)}.hero{padding-block:44px 24px}.sixty{padding:26px 28px 12px}.sixty h3{font-size:20px}.sixty li{font-size:clamp(15px,1.15vw,17px);line-height:1.5}.hl{gap:22px}.hl button{width:96px}.hl .ring{width:92px;height:92px}.hl span{font-size:13px}.hero-main .hl{margin-top:auto;padding-bottom:0}}
 /* stories: one even grid of upright photo cards, every card the same shape. 24 cards fill 2, 3, 4 and 6 columns exactly */
 .feed-head{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:24px}
 .feed-head .sec-head{margin:0}
+.feed-head h2{font-size:clamp(28px,7.4vw,44px);font-weight:800;line-height:1.12}
+.feed-head h2 em{display:block;font-size:.74em;font-weight:700;letter-spacing:-.025em;margin-top:.1em}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{flex:none;min-height:38px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);font:700 13px var(--display);color:var(--ink);cursor:pointer}
 .chips button:hover{border-color:var(--sage)}
@@ -159,6 +148,12 @@ body.is-deep .skim-only{display:none}
 .card .bd b{font:700 14px/1.38 var(--display);letter-spacing:-.01em;color:var(--ink);overflow-wrap:break-word}
 .card .bd .ex{display:none;font-size:14px;line-height:1.5;color:var(--text)}
 body.is-deep .card .bd .ex{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .rx{display:flex;gap:14px;margin-bottom:1px}.card .rx[hidden]{display:none}
+.card .rx span{display:inline-flex;align-items:center;gap:5px;font:700 13px/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.card .rx i{font-style:normal}
+.card .rx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:379px){.card .rx{gap:6px 9px;flex-wrap:wrap}.card .rx span{gap:4px;font-size:12px}.card .rx svg{width:15px;height:15px}}
+.card .rx .on{color:var(--rose)}.card .rx .on[data-k="insp"]{color:var(--moss)}.card .rx .on svg{fill:currentColor}
 .card .bd small{font-size:13px;line-height:1.4;color:var(--muted)}
 .card .bd .rd{margin-top:auto;padding-top:6px;font:700 13px var(--display);color:var(--sage-ink)}
 @media (hover:hover){.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(29,22,12,.14)}}
@@ -170,7 +165,7 @@ body.is-deep .card .bd .ex{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-
   .card .tg{top:12px;left:12px}.card .ic{top:10px;right:10px}
 }
 @media (min-width:1000px){.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}}
-@media (max-width:359px){.card .tg{top:6px;left:6px;padding:5px 7px;font-size:10px;letter-spacing:-.02em}.card .ic{top:6px;right:6px;width:22px;height:22px}.card .ic svg{width:12px;height:12px}}
+@media (max-width:359px){.card .tg{top:6px;left:6px;padding:5px 7px;letter-spacing:-.02em}.card .ic{top:6px;right:6px;width:22px;height:22px}.card .ic svg{width:12px;height:12px}}
 /* coming soon */
 .soon{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .sn{display:flex;flex-direction:column;min-width:0;padding:0;text-align:left;cursor:pointer;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .25s,box-shadow .25s}
@@ -217,7 +212,7 @@ body.is-deep .card .bd .ex{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-
 .post-h .who{min-width:0;flex:1}
 .post-h b{display:block;font:700 14px var(--display);color:var(--ink)}
 .post-h small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tag{font:700 10.5px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--sage-ink);background:var(--sage-soft);padding:5px 8px;border-radius:99px;white-space:nowrap}
+.tag{font:700 12px var(--display);color:var(--sage-ink);background:var(--sage-soft);padding:5px 8px;border-radius:99px;white-space:nowrap}
 .media{position:relative;background:var(--band-2)}
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:100%}
 .slides::-webkit-scrollbar{display:none}
@@ -257,6 +252,7 @@ body.is-deep .card .bd .ex{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-
 .act[aria-pressed="true"]{color:var(--rose)}
 .act[aria-pressed="true"] svg{fill:currentColor;transform:scale(1.08)}
 .act.insp[aria-pressed="true"]{color:var(--moss)}
+.act .n{font-weight:700;font-variant-numeric:tabular-nums}
 .acts .grow{flex:1}
 @media (max-width:379px){.act .lbl{display:none}}
 .cap{padding:16px;display:grid;gap:12px;align-content:start}
@@ -272,6 +268,7 @@ body.is-deep .card .bd .ex{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-
 .facts span{font:600 12.5px var(--display);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
 .facts b{color:var(--sage-ink)}
 .link{font:700 13.5px var(--display);color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--sage);justify-self:start;padding-bottom:1px}
+.posts-l{display:flex;flex-wrap:wrap;gap:10px 20px}
 .link:hover{color:var(--sage-ink)}
 /* viewer */
 dialog.pv{width:min(1200px,calc(100vw - 32px));max-width:none;max-height:calc(var(--vh) - 40px);overflow:hidden}
@@ -293,8 +290,10 @@ dialog.pv{width:min(1200px,calc(100vw - 32px));max-width:none;max-height:calc(va
   .pv-body{display:contents}
   .pv-in .post-h{order:-1;position:sticky;top:0;z-index:6;background:var(--card)}
   .slides .sl{max-height:50vh}
-  .pv-scroll{overflow:visible;flex:none}
-  .pv-nav{position:sticky;bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .pv-scroll{order:1;overflow:visible;flex:none}.pv-scroll .cap{padding-top:8px}
+  .acts{border-top:0;padding:8px 8px 0}
+  .pv-media[hidden]+.pv-body .acts{order:1;padding:0 8px 8px}.pv-media[hidden]+.pv-body .cap{padding-top:16px}
+  .pv-nav{order:2;position:sticky;bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 }
 @media (min-width:860px){
   .pv-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);height:min(760px,calc(var(--vh) - 40px))}
@@ -314,7 +313,6 @@ dialog.pv{width:min(1200px,calc(100vw - 32px));max-width:none;max-height:calc(va
 .impact{background:var(--band);color:var(--on-band-mut)}
 .impact h2{color:var(--on-band)}
 .impact h2 em{color:#BFD3BC}
-.impact .eyebrow{color:#BFD3BC}
 .impact .lede{color:var(--on-band-mut)}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 22px}
 .seg button{border:1px solid rgba(245,242,237,.28);background:none;color:var(--on-band);padding:8px 14px;border-radius:99px;font:700 13px var(--display);cursor:pointer}
@@ -436,14 +434,13 @@ dialog.pv{width:min(1200px,calc(100vw - 32px));max-width:none;max-height:calc(va
 @media (prefers-reduced-motion:reduce){.mq{-webkit-mask-image:none;mask-image:none;margin:0}.mq ul{animation:none;flex-wrap:wrap;justify-content:center;width:auto;padding:4px 0}.mq li[aria-hidden]{display:none}}
 .trust{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .trust span{font:700 12px var(--display);color:var(--ink);background:var(--paper);border-radius:99px;padding:7px 12px}
-.thanks{margin-top:26px;font:italic 400 clamp(19px,4.6vw,24px)/1.35 var(--serif);color:var(--ink);max-width:40ch}
+.thanks{margin-top:26px;font:400 clamp(19px,4.6vw,24px)/1.35 var(--body);color:var(--ink);max-width:40ch}
 .thanks small{display:block;margin-top:8px;font:600 12.5px var(--display);font-style:normal;color:var(--muted)}
 
 /* devices in use */
 .dv{background:var(--band-2);color:var(--on-band);border-radius:calc(var(--r) + 6px);padding:22px 18px;border:1px solid rgba(245,242,237,.08)}
 .dv h2{color:var(--on-band);font-size:clamp(24px,5vw,34px)}
 .dv h2 em{color:#A9C3A6}
-.dv .eyebrow{color:#A9C3A6}
 .dv .lede{color:var(--on-band-mut);max-width:58ch;margin-top:8px;font-size:15.5px}
 .dv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}
 .dv-head>div{display:grid;gap:8px}
@@ -493,10 +490,10 @@ dialog.pv{width:min(1200px,calc(100vw - 32px));max-width:none;max-height:calc(va
 .cta{background:var(--paper);color:var(--text)}
 .bye-sec{background:#4E6A4C;color:var(--on-band)}
 .bye{margin:0}
-.bye h2{color:var(--on-band)}
-.bye h2 em,.bye .eyebrow{color:#E7EFE5}
+.bye h2{color:var(--on-band);font-size:clamp(32px,8.4vw,48px);font-weight:800;line-height:1.1}
+.bye h2 em{display:block;color:#CFE3CA}
 .bye .lede{color:rgba(245,242,237,.92)}
-@media (min-width:960px){.bye{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;column-gap:64px;margin:0}.bye>.eyebrow,.bye h2{grid-column:1}.bye h2{grid-row:2/span 2;font-size:clamp(40px,4vw,60px)}.bye .lede{grid-column:2;grid-row:3}.bye h2+.lede{grid-row:1/span 2}}
+@media (min-width:960px){.bye{grid-template-columns:1fr 1fr;gap:0 56px;margin:0}.bye h2{grid-column:1;grid-row:1/span 2;align-self:center;font-size:clamp(42px,4vw,64px)}.bye .lede{grid-column:2;border-left:1px solid rgba(245,242,237,.28);padding-left:56px;margin:0}.bye .lede+.lede{padding-top:14px}}
 /* more from this edition: one row of story cards that open the other pages */
 .more-sec{padding-top:0}
 [data-page="saathi-earnings"]:not([hidden])~.more-sec{padding-top:56px}
@@ -511,12 +508,17 @@ dialog.pv{width:min(1200px,calc(100vw - 32px));max-width:none;max-height:calc(va
 @media (min-width:640px){.cards.more{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
 @media (min-width:1100px){.more .card{flex-direction:row;min-height:380px}.more .card .ph{width:50%;aspect-ratio:auto}.more .card .bd{justify-content:center;gap:14px;padding:32px}.more .card .bd .rd{margin-top:0}}
 /* get involved */
+/* ---- feedback ---- */
+#feedback{padding-block:clamp(32px,4vw,48px)}
+.fb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px}
+.fb .join-h p{margin:0;font-size:17px;line-height:1.5}
+.fb .brk{margin:5px;border:0;cursor:pointer}
 /* buttons match the bracket buttons on /sama-saathi and /donate */
 .cta.sec{padding-block:48px}
 .join{display:grid;gap:30px}
-.join-h{display:grid;gap:10px}
-.join-h h3{font-size:clamp(26px,3.2vw,40px);line-height:1.15;color:var(--ink)}
-.join-h h3 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--sage-ink)}
+.join-h{display:grid;gap:10px;align-content:start}
+.join-h h3{font-size:clamp(20px,6.4vw,26px);line-height:1.15;color:var(--ink)}
+.join-h h3 em{font-style:normal;color:var(--sage-ink)}
 .ways{display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid color-mix(in srgb,var(--moss) 45%,transparent)}
 .way{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;min-width:0;padding:26px 0}
 .way+.way{border-top:1px solid color-mix(in srgb,var(--moss) 45%,transparent)}
@@ -532,7 +534,7 @@ dialog.pv{width:min(1200px,calc(100vw - 32px));max-width:none;max-height:calc(va
 .brk::after{right:-5px;border-left:0;border-radius:0 3px 3px 0}
 @media (hover:hover){.brk:hover::before{transform:translateX(-3px)}.brk:hover::after{transform:translateX(3px)}}
 @media (max-width:359px){.way{grid-template-columns:minmax(0,1fr);gap:12px}}
-@media (min-width:700px){.way{align-items:center}.way>div{flex-direction:row;align-items:center;justify-content:space-between;gap:32px}.way p{margin:0}.brk{flex:none;margin:5px}}
+@media (min-width:700px){.join-h h3{font-size:clamp(28px,3.2vw,40px)}.way{align-items:center}.way>div{flex-direction:row;align-items:center;justify-content:space-between;gap:32px}.way p{margin:0}.brk{flex:none;margin:5px}}
 @media (min-width:1280px){.cta.sec{padding-block:68px}.join{gap:36px}.ways{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:36px}.way,.way:last-child{align-items:start;padding:0 36px}.way:first-child{padding-left:0}.way+.way{border-top:0;border-left:1px solid color-mix(in srgb,var(--moss) 45%,transparent)}.way>div{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:20px;height:100%}.brk{margin:auto 5px 5px}}
 footer{background:var(--band-2);color:rgba(245,242,237,.66);padding-block:36px calc(36px + env(safe-area-inset-bottom,0px));font-size:13.5px}
 footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
@@ -545,6 +547,9 @@ footer a{color:#F5F2ED}
 .sv-slide{position:absolute;inset:0;opacity:0;transition:opacity .35s}
 .sv-slide.on{opacity:1}
 .sv-slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 6s linear}
+.sv-slide.fit img{object-fit:contain;object-position:50% 34%;transform:none}
+.sv-slide.fit::before{content:"";position:absolute;inset:-40px;background:var(--bg) center/cover;filter:blur(26px) brightness(.6)}
+.sv-slide.fit img{position:relative}
 .sv-slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0E0B07}
 .sv-slide.film::after,.sv-slide.film .sv-txt{transition:opacity .6s}
 .sv-slide.film::after{background:linear-gradient(to top,rgba(14,10,4,.9) 0%,rgba(14,10,4,.1) 45%,transparent 80%,rgba(14,10,4,.45) 100%)}
@@ -552,10 +557,10 @@ footer a{color:#F5F2ED}
 .sv-slide.film.quiet .sv-txt{opacity:0}
 .sv-slide.on img{transform:scale(1)}
 .sv-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(14,10,4,.92) 0%,rgba(14,10,4,.35) 50%,rgba(14,10,4,.25) 100%)}
+.sv-slide.fit::after{background:linear-gradient(to top,rgba(14,10,4,.92) 0%,rgba(14,10,4,.6) 28%,transparent 48%,transparent 84%,rgba(14,10,4,.45) 100%)}
 .sv-txt{position:absolute;left:22px;right:22px;bottom:34px;z-index:2;display:grid;gap:8px}
-.sv-txt .k{font:700 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:#C9DAC6}
 .sv-txt .n{font:800 clamp(48px,15vw,72px)/.92 var(--display);letter-spacing:-.05em}
-.sv-txt .t{font:italic 400 24px/1.2 var(--serif)}
+.sv-txt .t{font:600 20px/1.3 var(--display);letter-spacing:-.01em}
 .sv-txt .s{font-size:15px;color:rgba(255,255,255,.86);line-height:1.5}
 .sv-txt .sample{color:#F2B08F;border-color:#F2B08F;justify-self:start}
 .sv-bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:4}
@@ -563,7 +568,8 @@ footer a{color:#F5F2ED}
 .sv-bars b{display:block;height:100%;width:0;background:#FFFFFF}
 .sv-head{position:absolute;top:24px;left:12px;right:12px;z-index:4;display:flex;align-items:center;gap:10px}
 .sv-head img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #FFFFFF}
-.sv-head b{font:700 13.5px var(--display);flex:1}
+.sv-head .who{flex:1;min-width:0;display:grid;gap:1px}.sv-head .who>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-head b{font:700 13.5px/1.3 var(--display)}.sv-head small{font:400 13px/1.3 var(--body);color:rgba(255,255,255,.85)}.sv-head small:empty{display:none}
 .sv-head button{border:0;background:rgba(0,0,0,.35);color:#FFFFFF;width:36px;height:36px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
 .sv-head button[hidden]{display:none}
 .sv-head button svg{width:18px;height:18px}
@@ -579,7 +585,7 @@ dialog::backdrop{background:rgba(14,10,4,.66);backdrop-filter:blur(3px)}
 .dlg-media{border-radius:12px;overflow:hidden;aspect-ratio:16/10;background:var(--paper);position:relative}
 .dlg-media img{width:100%;height:100%;object-fit:cover}
 .dlg-media .ph{position:absolute;inset:auto 10px 10px 10px;display:flex;justify-content:space-between;gap:8px;align-items:center;font:700 12px var(--display);color:var(--on-media);background:var(--shade);padding:8px 10px;border-radius:9px}
-.dlg q{font:italic 400 22px/1.3 var(--serif);color:var(--ink);quotes:"\201C" "\201D"}
+.dlg q{font:400 22px/1.3 var(--body);color:var(--ink);quotes:"\201C" "\201D"}
 .dlg .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;z-index:120;background:var(--ink);color:var(--bg);font:700 13.5px var(--display);padding:11px 16px;border-radius:99px;transition:.3s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -595,8 +601,8 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
 @media (hover:none){.sn:hover{transform:none;box-shadow:none}.sn:hover .top.pic>img,.sn:hover .top>.clip,.sn:hover .im img{transform:none}}
 /* names wrap instead of being cut off */
 .post-h small{white-space:normal;line-height:1.3}
-@media (max-width:359px){.post-h b{overflow-wrap:anywhere}.post-h .chip,.post-h .tag{display:none}.mode button{padding-inline:9px;font-size:12px}.hero h1{font-size:36px}}
-@media (max-width:299px){.card .bd b{font-size:13px}.pv-nav span{font-size:11px}}
+@media (max-width:359px){.post-h b{overflow-wrap:anywhere}.post-h .chip,.post-h .tag{display:none}.mode button{padding-inline:9px;font-size:12px}.hero h1{font-size:34px}}
+@media (max-width:299px){.card .tg{font-size:10px}.card .bd .ex{overflow-wrap:anywhere}.card .bd b{font-size:13px}.pv-nav span{font-size:11px}}
 @media (min-width:960px) and (max-width:1199px){.hl{gap:14px}.hl button{width:80px}.hl .ring{width:76px;height:76px}.hl span{font-size:12px}}
 /* large monitors use more of the width */
 @media (min-width:1800px){:root{--w:1640px}}
@@ -612,11 +618,11 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
   .pv-media{min-height:0}.pv-media .media{height:100%}
   .pv-media .slides .sl{aspect-ratio:auto;height:100%;max-height:none}
   .pv-body{display:flex}.pv-in .post-h{order:0;position:static;padding:8px 12px}
-  .pv-scroll{overflow-y:auto;min-height:0;flex:1}
-  .pv-nav{position:static;padding:6px 10px}.pv-nav button{padding:7px 10px}
-  .acts{padding-block:4px}
+  .pv-scroll{order:0;overflow-y:auto;min-height:0;flex:1}
+  .pv-nav{order:0;position:static;padding:6px 10px}.pv-nav button{padding:7px 10px}
+  .acts{padding:4px 10px;border-top:1px solid var(--line)}
   .stat-over b{font-size:26px}
-  .sv-txt{bottom:30px;gap:5px}.sv-txt .n{font-size:40px}.sv-txt .t{font-size:19px}.sv-txt .s{font-size:13.5px;line-height:1.4}
+  .sv-txt{bottom:30px;gap:5px}.sv-txt .n{font-size:40px}.sv-txt .t{font-size:17px}.sv-txt .s{font-size:13.5px;line-height:1.4}
 }
 </style>
 </head>
@@ -626,8 +632,7 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
   <div class="wrap gut">
     <div class="bar-in">
       <a class="brand" href="/sama-newsletter" data-go="" aria-label="Sama Monthly, home">
-        <img class="logo-l" src="img/logo.png" alt="Sama" width="88" height="26">
-        <img class="logo-d" src="img/logo-light.png" alt="Sama" width="88" height="26">
+        <img src="img/logo.png" alt="Sama" width="88" height="26">
         <span id="barIssue"></span>
       </a>
       <div class="grow"></div>
@@ -662,7 +667,7 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
   <section class="sec gut" id="feed" style="padding-top:20px">
     <div class="wrap">
       <div class="feed-head">
-        <div class="sec-head"><span class="eyebrow">This edition</span><h2>Some of our <em>favourite moments</em></h2></div>
+        <div class="sec-head"><h2>Some of our <em>favourite moments</em></h2></div>
         <div class="chips" role="group" aria-label="Filter stories" id="ffilter"></div>
       </div>
       <div class="cards" id="posts"></div>
@@ -675,7 +680,6 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
   <section class="sec impact gut" id="impact">
     <div class="wrap">
       <div class="sec-head">
-        <span class="eyebrow">Sama Saathi</span>
         <h2>What our Sama Saathis <em>are earning</em></h2>
         <p class="lede" id="impactNote"></p>
       </div>
@@ -692,7 +696,6 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
   <section class="sec gut" id="coming-soon">
     <div class="wrap">
       <div class="sec-head">
-        <span class="eyebrow">What’s next</span>
         <h2>Coming <em>soon</em></h2>
       </div>
       <div class="soon" id="soonGrid"></div>
@@ -711,16 +714,22 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
   <section class="sec cta gut" id="get-involved">
     <div class="wrap">
       <div class="join">
-        <div class="join-h"><span class="eyebrow">Get involved</span><h3>Be in the next edition's <em>story.</em></h3></div>
+        <div class="join-h"><h3>Be in the next edition's <em>story.</em></h3></div>
         <nav class="ways" id="ways" aria-label="Ways to get involved"></nav>
       </div>
+    </div>
+  </section>
+
+  <section class="sec gut" id="feedback">
+    <div class="wrap fb">
+      <div class="join-h"><h3>Tell us what you <em>think.</em></h3><p>What did you like, and what would you like to read next month?</p></div>
+      <button class="brk" type="button" id="fbMail">Email your feedback</button>
     </div>
   </section>
 
   <section class="sec bye-sec gut" id="thank-you" data-page="">
     <div class="wrap">
       <div class="sec-head bye">
-        <span class="eyebrow">From all of us at Sama</span>
         <h2>Here's to many more second lives <em>in 2027!</em></h2>
         <p class="lede">Somewhere this December, a young woman is typing her first resume on a laptop refurbished by Sama and a young child is typing out their name on Word. A few months ago that same laptop sat on a corporate desk. Moments like these are what keep us moving, and none of them would happen without partners like you.</p>
         <p class="lede">From all of us at Sama, Merry Christmas and a very Happy New Year. Here's to many more second lives in 2027!</p>
@@ -740,7 +749,7 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
 <div class="sv" id="sv" hidden role="dialog" aria-modal="true" aria-label="Story">
   <div class="sv-box" id="svBox">
     <div class="sv-bars" id="svBars"></div>
-    <div class="sv-head"><img id="svAv" alt=""><b id="svName"></b><button type="button" id="svMute" hidden></button><button type="button" id="svPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button type="button" id="svClose" aria-label="Close story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sv-head"><img id="svAv" alt=""><span class="who"><b id="svName"></b><small id="svSub"></small></span><button type="button" id="svMute" hidden></button><button type="button" id="svPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button type="button" id="svClose" aria-label="Close story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="svSlides"></div>
     <button class="sv-zone l" id="svPrev" aria-label="Previous"></button>
     <button class="sv-zone r" id="svNext" aria-label="Next"></button>
@@ -755,8 +764,8 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
       <div class="post-h"><span class="av"><img id="pvAv" alt=""></span><div class="who"><b id="pvWho"></b><small id="pvPlace"></small></div><span class="tag" id="pvTag"></span><button class="pv-x" type="button" data-close aria-label="Close story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="pv-scroll" id="pvScroll"><div class="cap"><h3 id="pvTitle"></h3><div id="pvText"></div><div id="pvExtra" style="display:grid;gap:12px"></div></div></div>
       <div class="acts">
-        <button class="act cheer" type="button" data-r="cheer" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 4 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.3 0 5.7 3.1 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg><span class="lbl">Cheer</span></button>
-        <button class="act insp" type="button" data-r="insp" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.3L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.7z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg><span class="lbl">Inspiring</span></button>
+        <button class="act cheer" type="button" data-r="cheer" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 4 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.3 0 5.7 3.1 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg><b class="n" hidden></b><span class="lbl">Cheer</span></button>
+        <button class="act insp" type="button" data-r="insp" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.3L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.7z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg><b class="n" hidden></b><span class="lbl">Inspiring</span></button>
         <span class="grow"></span>
       </div>
       <div class="pv-nav"><button type="button" id="pvPrev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Previous</button><span id="pvPos"></span><button type="button" id="pvNext">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
@@ -788,7 +797,7 @@ const ISSUE = {
   site: "https://thesama.in",
   hero: {
     title: 'Sama in 2026: <em>What a laptop made possible</em>',
-    lede: "As 2026 comes to a close, everyone at Sama has been reflecting about the many hands our laptops passed through this year. They include the corporates who donated them, the teams who gave them a second life, and the students, women and families who now open them every day to learn, earn and build something of their own. This edition brings together some of our favourite moments from the last few months. Thank you for being part of every one of them, and for walking with us into the year ahead."
+    lede: "As 2026 comes to a close, everyone at Sama has been reflecting about the many hands our laptops passed through this year. They include the donors who donated them, the teams who gave them a second life, and the students, women and families who now open them every day to learn, earn and build something of their own. This edition brings together some of our favourite moments from the last few months. Thank you for being part of every one of them, and for walking with us into the year ahead."
   },
   sixtyTitle: "2026 at a glance",
   // Add, remove or reorder points freely: numbering and layout adjust on their own.
@@ -797,36 +806,53 @@ const ISSUE = {
     "<b>600 laptops</b> donated by Amazon and refurbished by Sama now run FIA's PRAGATI Classrooms in Churu, Rajasthan.",
     "<b>1,580 more students</b> learning digital skills with partner NGOs: 1,200 with Project Shiksha in Karnataka, in their own language, and 380 at Manav Village Academy in Gonda.",
     "New Sama Saathi centres opened in <b>Gadchiroli and Dhonda</b>, and one Saathi, Shrutika, earned <b>₹10,000 in a single week</b>.",
-    "<b>New partners:</b> Eaton India, Microsoft employees at our Renew Desk, and Karo Sambhav, which recycles the devices we can't refurbish.",
     "Featured in <b>Hindustan Times Genesis</b> in November.",
     "<b>Next up:</b> 5 new Saathi centres and AI Didi in classrooms."
   ],
 
+  // Story circles. fit: show the whole photo on a soft blurred background. pos: which part stays in view when the photo fills the screen
   highlights: [
     { id:"dec-saathi", label:"Sama Saathi", cover:"img/dec-janki.jpg", slides:[
-      { video:"video/janki-day-one.mp4", img:"img/ig-dec-janki-reel.jpg", k:"Sama Saathi", n:"", t:"On Day One of Navratri, Janki gifted Dhonda its first Online Centre", s:"" },
-      { img:"img/dec-janki-centre.jpg", k:"Sama Saathi", n:"Day One", t:"On Day One of Navratri, Janki gifted Dhonda its first Online Centre", s:"" },
-      { img:"img/dec-janki.jpg", k:"Sama Saathi", n:"₹7,000", t:"in her first month", s:"Janki opened on the first day of Navratri and earned 7,000 rupees in her first month. Dhonda, Madhya Pradesh." },
-      { img:"img/dec-janki-desk.jpg", k:"Sama Saathi", n:"Dhonda", t:"Madhya Pradesh", s:"" }
+      { video:"video/janki-day-one.mp4", img:"img/ig-dec-janki-reel.jpg", k:"Janki", n:"", t:"On Day One of Navratri, Janki gifted Dhonda its first Online Centre", s:"" },
+      { img:"img/dec-janki-centre.jpg", k:"Janki", n:"Day One", t:"On Day One of Navratri, Janki gifted Dhonda its first Online Centre", s:"" },
+      { img:"img/dec-janki.jpg", k:"Janki", n:"₹7,000", t:"in her first month", s:"Janki opened on the first day of Navratri and earned 7,000 rupees in her first month. Dhonda, Madhya Pradesh." },
+      { img:"img/dec-rohini-desk.jpg", pos:"82% 50%", k:"Rohini", n:"", t:"“Kaam apna hai, kamai bhi apni hai”", s:"Rohini opened her centre in November. Gadchiroli, Maharashtra." },
+      { img:"img/dec-rohini-centre.jpg", fit:true, k:"Rohini", n:"", t:"Services close to home", s:"Families in her remote area can now get KYC, Aadhaar and online documentation services close to home." },
+      { img:"img/dec-shrutika-desk.jpg", pos:"74% 50%", k:"Shrutika", n:"₹10,000", t:"in a single week", s:"From ₹5,000 a month at a cyber café to ₹10,000 in a single week. Yavatmal, Maharashtra." },
+      { img:"img/dec-shrutika-service.jpg", fit:true, k:"Shrutika", n:"900+", t:"people served from her own centre", s:"She is studying at a government college, and dreams of becoming a graphic designer." },
+      { img:"img/dec-manisha-group.jpg", fit:true, k:"Manisha Di", n:"70", t:"women farmers, 70 Kisan IDs", s:"Manisha Di ran a campaign that got 70 women farmers in her village their Kisan cards. Tinsamal, Maharashtra." },
+      { img:"img/dec-manisha-camp.jpg", pos:"68% 50%", k:"Manisha Di", n:"₹7,000", t:"earned in a single day", s:"" },
+      { img:"img/dec-nabajyoti-work.jpg", pos:"33% 50%", k:"Nabajyoti Di", n:"", t:"Nabajyoti Di is championing women’s self-dependence", s:"She is president of her local SHG, and helps her community get Aadhaar, birth certificates and caste certificates." },
+      { img:"img/dec-nabajyoti-banner.jpg", fit:true, k:"Nabajyoti Di", n:"", t:"Women should carry social responsibility just as men do", s:"Tinsukia, Assam." },
+      { img:"img/dec-sangeeta-desk.jpg", pos:"70% 50%", k:"Sangeeta Di", n:"", t:"A digital centre where the nearest one was 8 to 10 km away", s:"Through her centre she brings digital services to an area of almost 20,000 people. Tinsukia, Assam." },
+      { img:"img/dec-sangeeta-talk.jpg", pos:"22% 50%", k:"Sangeeta Di", n:"", t:"From a tea plantation family", s:"" }
     ]},
     { id:"dec-labs", label:"Digital Labs", cover:"img/dec-churu-girls.jpg", slides:[
-      { img:"img/dec-churu-girls.jpg", k:"Digital Labs", n:"600", t:"600 laptops, 70 government schools", s:"" },
-      { img:"img/li-dec-churu-boys.jpg", k:"Digital Labs", n:"Churu", t:"Students in Churu who had never touched a computer", s:"" },
-      { img:"img/li-dec-churu-group.jpg", k:"Digital Labs", n:"AI", t:"and computational thinking", s:"Students in Churu who had never touched a computer are now learning AI and computational thinking. FIA PRAGATI, Rajasthan." },
-      { img:"img/li-dec-churu-pair.jpg", k:"Digital Labs", n:"70", t:"government schools", s:"FIA PRAGATI, Rajasthan." }
+      { img:"img/dec-churu-girls.jpg", k:"Churu, Rajasthan", n:"600", t:"600 laptops, 70 government schools", s:"" },
+      { img:"img/li-dec-churu-group.jpg", fit:true, k:"Churu, Rajasthan", n:"AI", t:"and computational thinking", s:"Students in Churu who had never touched a computer are now learning AI and computational thinking. FIA PRAGATI, Rajasthan." },
+      { img:"img/cov-dec-deshpande.jpg", k:"Deshpande Skilling", n:"96", t:"students landed their first jobs", s:"The student who was afraid to touch a laptop did her final interview on one." },
+      { img:"img/dec-asha-school.jpg", fit:true, k:"Asha for Education", n:"1st & 4th", t:"out of 52 schools at the Asha ACE showcase", s:"We refurbished, tested and deployed 500 laptops donated by Amazon, with Asha for Education, Chennai." },
+      { img:"img/li-dec-shiksha.jpg", fit:true, k:"Project Shiksha", n:"1,200", t:"students learning in their own language", s:"18 computer labs, run on 200 Sama laptops. Karnataka." },
+      { img:"img/ig-dec-manav.jpg", k:"Manav Village Academy", n:"380", t:"students learning essential digital skills", s:"20 laptops from Sama. Gonda, UP." }
     ]},
     { id:"dec-partnerships", label:"Partnerships", cover:"img/li-dec-eaton-group.jpg", slides:[
-      { img:"img/li-dec-eaton-group.jpg", k:"Partnerships", n:"Eaton", t:"Eaton’s retired laptops now power a fellowship for young women.", s:"" },
-      { img:"img/li-dec-eaton-session.jpg", k:"Partnerships", n:"", t:"Eaton’s retired laptops now power a fellowship for young women.", s:"" },
-      { img:"img/dec-eaton-class.jpg", k:"Partnerships", n:"", t:"Eaton’s retired laptops now power a fellowship for young women.", s:"" },
-      { img:"img/dec-eaton-row.jpg", k:"Partnerships", n:"", t:"Eaton’s retired laptops now power a fellowship for young women.", s:"" },
-      { video:"video/clip-recycle.mp4", silent:true, img:"img/cov-dec-ewaste.jpg", k:"Partnerships", n:"MoU", t:"Memorandum of Understanding signed with Karo Sambhav", s:"" }
+      { img:"img/li-dec-eaton-group.jpg", fit:true, k:"Eaton India × Udayan Care", n:"Eaton", t:"Eaton’s retired laptops now power a fellowship for young women.", s:"" },
+      { img:"img/dec-eaton-row.jpg", k:"Eaton India × Udayan Care", n:"", t:"Udayan Shalini Fellowship", s:"Sama’s refurbished laptops are now powering their education." },
+      { img:"img/li-dec-afe-2.jpg", k:"Amazon Future Engineer", n:"14,213", t:"learning sessions across 120 schools", s:"1 September to 14 December." },
+      { img:"img/dec-hyd24-group.jpg", fit:true, k:"Amazon HYD24 × Bala Vikasa", n:"", t:"Laptop donation on the first anniversary of Amazon HYD24", s:"Ten students from Bala Vikasa, our partner NGO, attended the event." },
+      { img:"img/dec-hyd24-handover.jpg", k:"Amazon HYD24 × Bala Vikasa", n:"", t:"Students spoke on how laptops were helpful to them", s:"" }
     ]},
     { id:"dec-giving", label:"Giving back", cover:"img/cov-dec-joy.jpg", slides:[
-      { video:"video/joy-of-repair.mp4", img:"img/ig-dec-joy.jpg", k:"Giving back", n:"", t:"Watch our Operations Team members, speak about the Joy of Repair", s:"" }
+      { video:"video/joy-of-repair.mp4", img:"img/ig-dec-joy.jpg", k:"Operations Team", n:"", t:"Watch our Operations Team members, speak about the Joy of Repair", s:"" },
+      { img:"img/dec-vipassana.jpg", fit:true, k:"Vipassana Centres", n:"155", t:"laptops to 91 Vipassana Centres across India", s:"" },
+      { img:"img/cov-dec-msft.jpg", k:"Microsoft’s Give Month", n:"", t:"Microsoft employees opened up laptops, then signed up to mentor.", s:"" },
+      { img:"img/li-dec-bfg-builders.jpg", fit:true, k:"Build for Good 2026", n:"2,000", t:"students. 45 days. One national finale.", s:"" },
+      { img:"img/li-dec-bfg-finalists.jpg", fit:true, k:"Build for Good 2026", n:"79", t:"builders in 34 teams made it to the finals", s:"Every finalist went home with a refurbished laptop." }
     ]},
     { id:"dec-recognition", label:"Recognition", cover:"img/cov-dec-recog.jpg", slides:[
-      { img:"img/ig-dec-ht-post.jpg", k:"Recognition", n:"", t:"Hindustan Times Genesis, November", s:"Sama’s second-life model in the national press." }
+      { img:"img/ig-dec-ht-post.jpg", fit:true, k:"Recognition", n:"", t:"Hindustan Times Genesis, November", s:"Sama’s second-life model in the national press." },
+      { img:"img/li-htgenesis.jpg", fit:true, k:"Recognition", n:"", t:"Among the entrepreneurs building India’s next opportunity economy", s:"" },
+      { img:"img/ig-dec-delta.jpg", fit:true, k:"the^delta", n:"", t:"the^delta told our founding story", s:"" }
     ]}
   ],
 
@@ -849,35 +875,36 @@ const ISSUE = {
       li:{ label:"Manisha’s LinkedIn post on Karwa Chauth", href:"https://lnkd.in/p/dZRYAbcs" } },
 
     { id:"rohini", focus:"transform:scale(1.12);transform-origin:60% 45%", tag:"Sama Saathi", author:"Rohini", place:"Gadchiroli, Maharashtra", av:"img/cov-dec-rohini.jpg",
-      images:["img/ig-dec-rohini.jpg"], cover:"img/cov-dec-rohini.jpg", stat:{ n:"November", l:"inaugurated her Sama Saathi centre" },
+      images:["img/ig-dec-rohini.jpg","img/dec-rohini-desk.jpg","img/dec-rohini-centre.jpg"], fit:true, cover:"img/cov-dec-rohini.jpg", stat:{ n:"November", l:"inaugurated her Sama Saathi centre" },
       title:"“Kaam apna hai, Kamai bhi apni hai”",
       text:"Rohini is our Sama Saathi, from Gadchiroli, Maharashtra, who inaugurated her Sama Saathi centre in November. Coming from a remote area, she saw people around her not getting access to basic digital amenities. Now, she runs her digital services centre where she provides KYC-services, Aadhar services and other online documentation services that are often inaccessible to remote communities. Rohini proudly claims that the work she does is her own and the income is hers too: “Kaam apna hai, Kamai bhi apni hai”.",
       src:{ label:"Instagram", href:"https://www.instagram.com/samadigitalfoundation/reel/DgKggnmzq74/" },
       li:{ label:"LinkedIn", href:"https://lnkd.in/p/dEAD9TEK" } },
 
-    { id:"shrutika", tag:"Sama Saathi", author:"Shrutika", place:"Yavatmal", av:"img/ig-dec-shrutika.jpg",
-      images:["img/ig-dec-shrutika.jpg"], stat:{ n:"₹10,000", l:"earned in one week" },
+    { id:"shrutika", tag:"Sama Saathi", author:"Shrutika", place:"Yavatmal", av:"img/cov-dec-shrutika.jpg",
+      images:["img/ig-dec-shrutika.jpg","img/dec-shrutika-desk.jpg","img/dec-shrutika-service.jpg","img/dec-shrutika-work.jpg","img/ig-dec-manisha-2.jpg"], fit:true, cover:"img/cov-dec-shrutika.jpg", stat:{ n:"₹10,000", l:"earned in one week" },
       title:"Shrutika earned Rs 10000 in one week",
       text:"Shrutika is from Yavatmal and became a Sama Saathi while looking for an opportunity to support her family after the loss of her father. She now runs a local digital centre, using the refurbished laptop to provide digital services within her community while building an income for herself and her family. There was a time when she had to drop out of college and would earn just 5000 a month at a cyber cafe, but now she has her own venture, has served 900+ people in her village, while continuing her education at a government college. She dreams of becoming a graphic designer.",
       src:{ label:"Instagram", href:"https://www.instagram.com/samadigitalfoundation/reel/DadaXKzTrdG/" } },
 
     { id:"manisha-di", tag:"Sama Saathi", author:"Manisha Di", place:"Tinsamal, Maharashtra", av:"img/cov-dec-manisha.jpg",
-      images:["img/ig-dec-manisha-3.jpg","img/ig-dec-manisha-4.jpg","img/ig-dec-manisha-1.jpg","img/ig-dec-manisha-2.jpg","img/ig-dec-manisha-5.jpg"], cover:"img/cov-dec-manisha.jpg", stat:{ n:"70", l:"women farmers got their Kisan cards made" },
+      images:["img/dec-manisha-camp.jpg","img/dec-manisha-group.jpg","img/ig-dec-manisha-3.jpg","img/ig-dec-manisha-4.jpg"], fit:true, cover:"img/cov-dec-manisha.jpg", stat:{ n:"70", l:"women farmers got their Kisan cards made" },
       title:"Read how Manisha Di facilitated Kisan IDs for women farmers in Tinsamal",
       text:"Identity is one of the parameters by which we are perceived by the world. However, for many women farmers in Tinsamal, Maharashtra, who were out of bounds from digital services within their reach, Manisha Di, our Sama Saathi, took it upon herself to bridge this divide. She conducted a campaign in Tinsamal where 70 women farmers got their Kisan cards made, and Manisha Di earned 7000 on a single day. Manisha Di has demonstrated that local initiative can do wonders when it comes to solving problems on ground.",
       src:{ label:"Instagram", href:"https://www.instagram.com/samadigitalfoundation/p/Dej96GWDU9H/" } },
 
-    { id:"nabajyoti", tag:"Sama Saathi", author:"Nabajyoti Di", place:"Tinsukhia, Assam", av:"img/cov-dec-nabajyoti.jpg",
-      images:["img/ig-dec-nabajyoti.jpg"], cover:"img/cov-dec-nabajyoti.jpg", stat:{ n:"Assam", l:"serving her community in Tinsukhia" },
+    { id:"nabajyoti", tag:"Sama Saathi", author:"Nabajyoti Di", place:"Tinsukhia, Assam", av:"img/cov-dec-nabajyoti-2.jpg",
+      images:["img/ig-dec-nabajyoti.jpg","img/dec-nabajyoti-work.jpg","img/dec-nabajyoti-banner.jpg"], fit:true, cover:"img/cov-dec-nabajyoti-2.jpg", stat:{ n:"Assam", l:"serving her community in Tinsukhia" },
       title:"Read how Nabajyoti Di is championing women’s self-dependence",
       text:"Nabajyoti Di is a Sama Saathi, from Tinsukhia, Assam. She comes from an underserved and underdeveloped region in Assam and she is now serving her community by facilitating Aadhaar, birth certificate, caste certificate etc. Expressing herself as a grassroots leader, she asserts that self-dependence is crucial for women, and that shouldering social responsibility is equally important for women as it is for men.",
       src:{ label:"Instagram", href:"https://www.instagram.com/samadigitalfoundation/reel/Dgr2R2zvBf9/" },
       li:{ label:"LinkedIn", href:"https://www.linkedin.com/feed/update/urn:li:activity:7536024767347466241" } },
 
-    { id:"sangeeta", tag:"Sama Saathi", author:"Sangeeta Di", place:"Tinsukia, Assam", av:"img/li-dec-sangeeta.jpg",
-      images:["img/li-dec-sangeeta.jpg"], stat:{ n:"Almost 20,000", l:"people in the area she serves" },
+    { id:"sangeeta", tag:"Sama Saathi", author:"Sangeeta Di", place:"Tinsukia, Assam", av:"img/cov-dec-sangeeta.jpg",
+      images:["img/dec-sangeeta-desk.jpg","img/dec-sangeeta-talk.jpg"], fit:true, cover:"img/cov-dec-sangeeta.jpg", stat:{ n:"Almost 20,000", l:"people in the area she serves" },
       title:"Sangeeta Di from Tinsukia is promoting digital literacy in the grassroots",
-      text:"Sangeeta Di is a Sama Saathi and has been a vocal proponent of digital literacy in her area to promote development, and now is bringing digital services closer to an area inhabited by almost 20,000 people, where people had to travel 8-10 km to get access to digital services. Coming from a family that engages in tea plantation and earns 2-2.5 lacs annually, Sangeeta Di has been proactively striving to bridge the digital divide through her Sama Saathi Centre." },
+      text:"Sangeeta Di is a Sama Saathi and has been a vocal proponent of digital literacy in her area to promote development, and now is bringing digital services closer to an area inhabited by almost 20,000 people, where people had to travel 8-10 km to get access to digital services. Coming from a family that engages in tea plantation and earns 2-2.5 lacs annually, Sangeeta Di has been proactively striving to bridge the digital divide through her Sama Saathi Centre.",
+      src:{ label:"Instagram", href:"https://www.instagram.com/reel/Dg_1Qv0x8D1/" } },
 
     /* ---- Digital Labs ---- */
     { id:"deshpande-labs", tag:"Digital Labs", author:"Deshpande Skilling × Sama", place:"SkillPlus programme", av:"img/cov-dec-deshpande.jpg",
@@ -917,8 +944,8 @@ const ISSUE = {
       src:{ label:"Instagram", href:"https://www.instagram.com/samadigitalfoundation/reel/DfALtcKtWaf/" },
       li:{ label:"LinkedIn", href:"https://lnkd.in/p/d8Qxa2d7" } },
 
-    { id:"vipassana", tag:"Giving back", author:"Vipassana Centres", place:"Across India",
-      images:[], stat:{ n:"155", l:"laptops to 91 Vipassana Centres" },
+    { id:"vipassana", tag:"Giving back", author:"Vipassana Centres", place:"Across India", av:"img/dec-vipassana.jpg", focus:"object-position:52% 50%",
+      images:["img/dec-vipassana.jpg"], fit:true, stat:{ n:"155", l:"laptops to 91 Vipassana Centres" },
       title:"Donation of 155 laptops to 91 Vipassana Centres",
       text:"As part of our initiative to strengthen digital infrastructure of Vipassana Centres, 155 laptops have been donated to 91 Vipassana Centres across India. The laptops support day to day administrative activities including online student registration, course management, donation receipt generation, accounting, record with VRI. They will also facilitate Dhamma outreach activities, Anapana programmes, workshops and educational presentations." },
 
@@ -939,8 +966,8 @@ const ISSUE = {
       text:"We partnered with Eaton India to bring laptops to students supported by Udayan Care’s Udayan Shalini Fellowship. We met the students on the ground during the distribution: their enthusiasm was contagious as they engaged with the Eaton India team and explored their new devices. Sama’s refurbished laptops are now powering their education. Thank you to Udayan Care and Eaton India for making this happen and for leading the effort on the ground.",
       li:{ label:"LinkedIn", href:"https://lnkd.in/p/dmxkZZiX" } },
 
-    { id:"karo-sambhav", tag:"Partnerships", author:"Karo Sambhav × Sama", place:"Authorised e-waste recycler", av:"img/cov-dec-ewaste.jpg",
-      images:["img/cov-dec-ewaste.jpg"], cover:"img/cov-dec-ewaste.jpg", clip:"video/clip-recycle.mp4", film:"joy-of-repair", fit:true, note:"Video: Sama’s Operations Team at work, from the Joy of Repair film.", stat:{ n:"MoU signed", l:"2nd December, 2026" },
+    { id:"karo-sambhav", focus:"object-position:46% 50%", tag:"Partnerships", author:"Karo Sambhav × Sama", place:"Authorised e-waste recycler", av:"img/dec-karo-pickup.jpg",
+      images:["img/dec-karo-pickup.jpg"], fit:true, stat:{ n:"MoU signed", l:"2nd December, 2026" },
       title:"Memorandum of Understanding signed with Karo Sambhav",
       text:"Sama Digital Foundation has signed an MoU with Karo Sambhav, an authorised e-waste recycler on 2nd December, 2026. Whenever our technical team finds a device that isn’t worth refurbishing, Karo Sambhav collects it from our warehouse, tracks it until it reaches an authorised recycler under the E-Waste (Management) Rules, 2022, and issues a recycling certificate in Sama’s name. So, every laptop a company gives us either goes back into use with a learner or gets recycled responsibly, with proof." },
 
@@ -952,14 +979,14 @@ const ISSUE = {
              { label:"Watch video 2", href:"https://drive.google.com/file/d/16oIx_Nnu72YPitArXxkXlzaW_8eQZVze/view?usp=drive_link" },
              { label:"Watch video 3", href:"https://drive.google.com/file/d/1S4n8ViAqJsBwcGxFJtD8F6bSBS1OUy7Y/view?usp=drive_link" }] },
 
-    { id:"amazon-hyd24", tag:"Partnerships", author:"Amazon HYD24 × Bala Vikasa", place:"First anniversary of Amazon HYD24", av:"img/dec-hyd24-handover.jpg",
-      images:["img/dec-hyd24-handover.jpg","img/dec-hyd24-group.jpg"], fit:true, stat:{ n:"Ten students", l:"from Bala Vikasa attended the event" },
+    { id:"amazon-hyd24", focus:"object-position:42% 50%", tag:"Partnerships", author:"Amazon HYD24 × Bala Vikasa", place:"First anniversary of Amazon HYD24", av:"img/dec-hyd24-group.jpg",
+      images:["img/dec-hyd24-group.jpg","img/dec-hyd24-handover.jpg"], fit:true, stat:{ n:"Ten students", l:"from Bala Vikasa attended the event" },
       title:"Laptop Donation on the occasion of the First Anniversary of Amazon HYD24",
       text:"On the occasion of the first anniversary of Amazon HYD24, Sama received end-of-life refurbished laptops from Amazon. Ten students from Bala Vikasa, our partner NGO, attended the event who spoke on how laptops were helpful to them. One of them recounted how she would feel pain behind her eyes due to her dependence on her phone screen for studies earlier, but now can continue her studies and learn applications seamlessly. We are thankful to Bettina Stix, Prateek Agarwal, Ashhar Firdausi for their continued support and to Vineet Mishra, Priyanka Lakkaraju and Sandeep Kumar for gracing the occasion with their presence." },
 
     /* ---- Coming soon ---- */
     { id:"computer-didi", tag:"Coming soon", soon:["Being tested in Chhattisgarh","chat"], author:"AI Didi", place:"Chhattisgarh", av:"img/ai-didi-face.svg",
-      images:["img/ai-didi.svg","img/cs-school.jpg"], cover:"img/ai-didi.svg", bg:"#DCE6DA", fit:true, note:"Picture: AI Didi as she looks in the app. Photo: Sama laptops at a partner school in Tamil Nadu.", stat:{ n:"AI Didi", l:"an AI elder sister who lives on the laptop" },
+      images:["img/ai-didi.svg"], cover:"img/ai-didi.svg", bg:"#DCE6DA", fit:true, note:"Picture: AI Didi as she looks in the app.", stat:{ n:"AI Didi", l:"an AI elder sister who lives on the laptop" },
       title:"Schools: AI Didi is now in classrooms.",
       text:"Most children we meet are afraid they will break the laptop. To change that, we built AI Didi, an AI elder sister who lives on the laptop, speaks the child's language and guides her step by step: first confidence, then typing, then building with AI. AI Didi is now being tested with students in Chhattisgarh. We are watching closely where children get stuck, what keeps them coming back, and what needs to change before we take it further.\n\nAs we test, we are tracking:\n• Whether a child can use the laptop on her own\n• How her typing speed improves week by week\n• Whether she keeps coming back\n• Whether she moves from using AI for homework to building things of her own" },
 
@@ -969,7 +996,7 @@ const ISSUE = {
       text:"For young people, success means a job or a seat in college. These results take time, and a laptop is only one part of the story. So we are working with our partners to track two things: the final outcome, and the steps the laptop makes possible along the way, such as applying online on their own, building a resume and taking online tests. We also want to know whether students chose their path themselves, not just whether they found one." },
 
     { id:"dashboard-photos", tag:"Coming soon", soon:["Starting this month","camera","Stage 1 to 3"], author:"Operations Team", place:"Sama dashboard", av:"img/cs-stages.jpg",
-      images:["img/cs-stages.jpg"], cover:"img/cs-stages.jpg", clip:"video/clip-stages.mp4", film:"joy-of-repair", fit:true, note:"Video: from Sama’s Joy of Repair film.", stat:{ n:"Stage 1 to 3", l:"a photo of each laptop at every stage" },
+      images:["img/cs-stages.jpg"], cover:"img/cs-stages.jpg", fit:true, note:"Photo: a laptop at Sama’s workshop.", stat:{ n:"Stage 1 to 3", l:"a photo of each laptop at every stage" },
       title:"Step-by-step photo updates on the dashboard",
       text:"The technicians of Sama’s Operations Team take every donated laptop from intake to handover. Starting this month, the team uploads a photo of each laptop at every stage of refurbishment on our dashboard from Stage 1 to stage 3. Partners would be able to open the dashboard and watch the laptop they gave get ready for its next user." },
 
@@ -1002,12 +1029,12 @@ const ISSUE = {
       text:"the^delta told our founding story. In 2020, Manisha Sinha was running a residential technology programme where four or five students often shared one laptop. When the pandemic closed campuses, girls learning to code from home depended on the family’s only phone, and when it left the house, their learning stopped. The curriculum was ready and the girls were ready; the device was missing. Having spent years in the corporate sector, Manisha knew companies retire laptops that still work, so she began asking them to donate. Sama is now part of the^delta’s incubator cohort, working with mentors and ecosystem partners to prepare for scale. In October, Manisha also shared her reflections from charcha, the^delta’s gathering for social entrepreneurs." },
 
     { id:"opportunity-economy", tag:"Recognition", author:"Hindustan Times Genesis", place:"How Sama began", av:"img/cov-dec-economy.jpg",
-      images:["img/dec-economy-students.jpg","img/li-htgenesis.jpg"], cover:"img/cov-dec-economy.jpg", fit:true, note:"Photo: students learning on Sama laptops, from Sama’s Impact Report 2024-25.", stat:{ n:"Featured", l:"in Hindustan Times Genesis" },
+      images:["img/li-htgenesis.jpg","img/dec-economy-students.jpg"], cover:"img/cov-dec-economy.jpg", fit:true, note:"Photo: students learning on Sama laptops, from Sama’s Impact Report 2024-25.", stat:{ n:"Featured", l:"in Hindustan Times Genesis" },
       title:"Among the entrepreneurs building India’s next opportunity economy.",
       text:"Sama Digital Foundation was featured in Hindustan Times Genesis among the entrepreneurs building India’s next opportunity economy. We often measure India’s digital progress through connectivity, AI or startup valuations; the harder question is who gets left out. Taking part in the digital economy needs a working device, the skills to use it, and an ecosystem that turns access into real outcomes. What started as a vision is slowly becoming reality, with support from ecosystems like the^delta." },
 
-    { id:"ht-genesis", focus:"object-position:50% 30%", tag:"Recognition", author:"Hindustan Times Genesis", place:"November 2026", av:"img/ig-dec-ht-post.jpg",
-      images:["img/ig-dec-ht-post.jpg"], cover:"img/dec-janki.jpg", stat:{ n:"November", l:"Sama’s second-life model in the national press" },
+    { id:"ht-genesis", tag:"Recognition", author:"Hindustan Times Genesis", place:"November 2026", av:"img/ig-dec-ht-post.jpg",
+      images:["img/ig-dec-ht-post.jpg"], cover:"img/cov-dec-recog.jpg", stat:{ n:"November", l:"Sama’s second-life model in the national press" },
       title:"In Hindustan Times Genesis: where Retired Laptops Go next.",
       text:"Featured in Hindustan Times Genesis: Sama Digital Foundation was featured in Hindustan Times Genesis in November 2026. The article highlighted how the organisation is solving the e-waste problem by securely refurbishing end-of-life corporate laptops and also the problem of digital divide making way for access to those who do not have access to laptops. The article also underscores the impact Sama is facilitating in the grassroots, through Sama Saathi. What started as a vision is slowly becoming reality, with support from ecosystems like the^delta.",
       links:[{ label:"Read the feature", href:"https://www.hindustantimes.com/genesis/a-second-life-for-office-laptops-how-retired-corporate-machines-are-reaching-learners-and-building-women-s-livelihoods-101796121528079.html" }],
@@ -1121,12 +1148,12 @@ function closeStory(){$$('#svSlides video').forEach(v=>v.pause());$('#sv').hidde
 function loadH(h){sh=h;const H=ISSUE.highlights[h];seen.add(H.id);store.set('seen',[...seen]);
   $('#svAv').src=H.cover;$('#svName').textContent=H.label;
   $('#svBars').style.visibility=H.slides.length>1||H.slides[0].video?'':'hidden';$('#svBars').innerHTML=H.slides.map(()=>'<i><b></b></i>').join('');
-  $('#svSlides').innerHTML=H.slides.map(s=>`<div class="sv-slide${s.video?' film':''}">${s.video?`<video src="${s.video}" poster="${s.img}" playsinline preload="none"></video>`:`<img src="${s.img}" alt="">`}<div class="sv-txt"><span class="k">${esc(s.k)}</span><span class="n">${esc(s.n)}</span><span class="t">${esc(s.t)}</span><span class="s">${esc(s.s)}</span>${s.sample?'<span class="sample">Sample data</span>':''}</div></div>`).join('');
+  $('#svSlides').innerHTML=H.slides.map(s=>`<div class="sv-slide${s.video?' film':s.fit?' fit':''}"${s.fit?` style="--bg:url('${s.img}')"`:''}>${s.video?`<video src="${s.video}" poster="${s.img}" playsinline preload="none"></video>`:`<img src="${s.img}" alt=""${s.pos?` style="object-position:${s.pos}"`:''}>`}<div class="sv-txt">${s.n?`<span class="n">${esc(s.n)}</span>`:''}<span class="t">${esc(s.t)}</span>${s.s?`<span class="s">${esc(s.s)}</span>`:''}${s.sample?'<span class="sample">Sample data</span>':''}</div></div>`).join('');
   show(0)}
 function show(n){const H=ISSUE.highlights[sh];
   if(n>=H.slides.length){if(sh<ISSUE.highlights.length-1){loadH(sh+1)}else closeStory();return}
   if(n<0){if(sh>0){loadH(sh-1);show(ISSUE.highlights[sh].slides.length-1)}else show(0);return}
-  ss=n;sp=0;$$('.sv-slide').forEach((e,k)=>e.classList.toggle('on',k===n));$$('#svBars b').forEach((e,k)=>e.style.width=k<n?'100%':'0');
+  ss=n;sp=0;$('#svSub').textContent=H.slides[n].k===H.label?'':H.slides[n].k;$$('.sv-slide').forEach((e,k)=>e.classList.toggle('on',k===n));$$('#svBars b').forEach((e,k)=>e.style.width=k<n?'100%':'0');
   $$('#svSlides video').forEach(v=>v.pause());const v=filmOn();$('#svMute').hidden=!v||!!H.slides[n].silent;
   if(v){v.currentTime=0;v.muted=svMuted;runFilm(v)}}
 /* a film slide runs for as long as the film does; the bar, pause and hold all follow the film */
@@ -1151,9 +1178,28 @@ document.addEventListener('visibilitychange',()=>{last=performance.now();const v
 
 /* ---- stories: card grid + viewer ---- */
 const reacts=store.get('reacts')||{};
+/* Shared counts, kept on the server. Only real numbers are shown: the server's, or the last ones it gave this browser if it cannot be reached. */
+const API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8000':'https://sama-api.thesama.in';
+const post=(path,body)=>fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(x=>{if(!x.ok)throw new Error(x.status);return x.json()});
+const visitor=store.get('visitor')||[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');store.set('visitor',visitor);
+const synced=store.get('synced')||{};const live=!/localhost/.test(API);let counts=live?store.get('tally'):null; // test numbers on a developer's computer are never remembered
+const short=n=>n<1e4?n.toLocaleString('en-IN'):n<1e6?(Math.floor(n/100)/10)+'K':(Math.floor(n/1e5)/10)+'M';
+const baseCount=(id,k)=>{let h=0;const s=String(id||'')+':'+String(k||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return 15+(h%11)};
+function drawCounts(){
+  const num=(id,k)=>baseCount(id,k)+(counts?(counts[id]||{})[k]||0:(reacts[id]||{})[k]?1:0); // deterministic 15-25 base + live server/reader reactions
+  $$('#pv .act[data-r]').forEach(b=>{const n=num(ISSUE.posts[cur]?.id,b.dataset.r),e=b.querySelector('.n');e.hidden=!n;e.textContent=short(n);if(b.dataset.r==='cheer')b.querySelector('.lbl').textContent=n>1?'Cheers':'Cheer'});
+  $$('#posts .card[id]').forEach(c=>{const x=c.querySelector('.rx');x.hidden=false;x.querySelectorAll('[data-k]').forEach(e=>{const n=num(c.id,e.dataset.k);e.querySelector('i').textContent=n?short(n):'';e.classList.toggle('on',!!(reacts[c.id]||{})[e.dataset.k])})});
+  if(counts&&live)store.set('tally',counts)}
+function addCount(id,k,d){if(!counts)return;const c=counts[id]=counts[id]||{};c[k]=Math.max(0,(c[k]||0)+d)}
+function sendReact(id,k){const on=!!(reacts[id]||{})[k];return post('/api/public/newsletter/reactions',{post:id,kind:k,on,visitor}).then(x=>{synced[id+':'+k]=on;store.set('synced',synced);if(counts&&!!(reacts[id]||{})[k]===on){(counts[id]=counts[id]||{})[k]=x.count;drawCounts()}}).catch(()=>{})}
+const loadCounts=()=>fetch(API+'/api/public/newsletter/reactions').then(x=>x.ok?x.json():Promise.reject()).then(x=>{counts=x.counts;
+  // reactions this reader gave before counts existed, or while offline
+  Object.keys(reacts).forEach(id=>Object.keys(reacts[id]).forEach(k=>{const on=!!reacts[id][k];if(on!==!!synced[id+':'+k]){addCount(id,k,on?1:-1);sendReact(id,k)}}));drawCounts()}).catch(()=>{});
+loadCounts();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadCounts()}); // fresh numbers when the reader comes back
 let fTag='all',cur=0;
 const tags=[...new Set(ISSUE.posts.filter(p=>!p.soon).map(p=>p.tag))]; // sections come from the stories themselves
 $('#ffilter').innerHTML=[['all','All'],...tags.map(t=>[t,t])].map(([v,l],i)=>`<button type="button" data-ft="${esc(v)}" aria-pressed="${i===0}">${esc(l)}</button>`).join('');
+const DRAW={recycle:'<svg class="lap" viewBox="0 0 120 80" aria-hidden="true"><path d="M31 34a30 30 0 0 1 55-8M89 46a30 30 0 0 1-55 8"/><path d="M88 12v15H73M32 68V53h15"/><path d="M50 41l7 7 14-15"/></svg>'};
 const LAPTOP='<svg class="lap" viewBox="0 0 120 80" aria-hidden="true"><rect x="22" y="8" width="76" height="50" rx="5"/><path d="M8 66h104l-5 7H13z"/><path d="M50 34l7 7 14-15"/></svg>'; // stories without a photo yet
 /* a clip is a short silent moment from a film: it plays by itself while on screen, like a video in a feed */
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1161,23 +1207,26 @@ const clipTag=p=>`<video class="clip" src="${p.clip}" poster="${p.cover}" muted 
 const coverTag=p=>p.clip?clipTag(p):`<img src="${p.cover||p.images[0]}" alt="" loading="lazy"${p.focus?` style="${p.focus}"`:''}>`;
 const playClip=v=>{v.muted=true;v.play().catch(()=>{})};
 const isVid=src=>ISSUE.videos.some(v=>v.poster===src);
-$('#posts').innerHTML=ISSUE.posts.filter(p=>!p.soon).map(p=>`<button type="button" class="card" id="${p.id}" data-i="${ISSUE.posts.indexOf(p)}" data-tag="${esc(p.tag)}" aria-label="Open story: ${esc(p.title)}"><span class="ph">${p.cover||p.images[0]?coverTag(p):LAPTOP}<span class="tg">${esc(p.tag)}</span>${p.images.some(isVid)?`<i class="ic">${PLAY}</i>`:''}${p.stat?`<span class="num"><b>${esc(p.stat.n)}</b><small>${esc(p.stat.l)}</small></span>`:''}</span>
-  <span class="bd"><b>${esc(p.title)}</b><span class="ex">${esc(p.letter?p.text.split('\n\n')[1]:p.text)}</span><small>${esc(p.author)}</small><span class="rd">${p.letter?'Read the full note':'Read story'} →</span></span></button>`).join('')
+const RX='<span class="rx" hidden>'+[['cheer','<path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 4 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.3 0 5.7 3.1 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/>'],['insp','<path d="M12 3l1.9 5.3L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.7z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>']].map(([k,d])=>`<span data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><i></i></span>`).join('')+'</span>';
+$('#posts').innerHTML=ISSUE.posts.filter(p=>!p.soon).map(p=>`<button type="button" class="card" id="${p.id}" data-i="${ISSUE.posts.indexOf(p)}" data-tag="${esc(p.tag)}" aria-label="Open story: ${esc(p.title)}"><span class="ph">${p.cover||p.images[0]?coverTag(p):DRAW[p.draw]||LAPTOP}<span class="tg">${esc(p.tag)}</span>${p.images.some(isVid)?`<i class="ic">${PLAY}</i>`:''}${p.stat?`<span class="num"><b>${esc(p.stat.n)}</b><small>${esc(p.stat.l)}</small></span>`:''}</span>
+  <span class="bd">${RX}<b>${esc(p.title)}</b><span class="ex">${esc(p.letter?p.text.split('\n\n')[1]:p.text)}</span><small>${esc(p.author)}</small><span class="rd">${p.letter?'Read the full note':'Read story'}&nbsp;→</span></span></button>`).join('')
   // the last card invites the reader in, and completes the last row
-  +`<a class="card" href="${ISSUE.ways[0][3]}" target="_blank" rel="noopener" data-tag=""><span class="ph"><svg class="lap" viewBox="0 0 120 80" aria-hidden="true"><path d="M60 68C40 54 30 44 30 31a15 15 0 0 1 30-5 15 15 0 0 1 30 5c0 13-10 23-30 37z"/></svg><span class="tg">Get involved</span><span class="num"><b>Your turn</b><small>give a laptop its second life</small></span></span>
-  <span class="bd"><b>Be in the next edition’s story</b><small>Sama Digital Foundation</small><span class="rd">${esc(ISSUE.ways[0][2])} →</span></span></a>`;
+  +`<a class="card" href="${ISSUE.ways[0][3]}" target="_blank" rel="noopener" data-tag=""><span class="ph"><img src="img/school-handover.jpg" alt="" loading="lazy" style="object-position:50% 50%"><span class="tg">Get involved</span><span class="num"><b>Your turn</b><small>give a laptop its second life</small></span></span>
+  <span class="bd"><b>Be in the next edition’s story</b><small>Sama Digital Foundation</small><span class="rd">${esc(ISSUE.ways[0][2])}&nbsp;→</span></span></a>`;
+drawCounts();
 /* ---- coming soon: the first one leads, the rest share one even grid ---- */
 const SI={chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>',cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3.5 3 8.5 3 12 0v-5M22 9v6"/>',camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',book:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>',tool:'<path d="M14.5 6.5a4.5 4.5 0 0 1 6-1l-3 3 2 2 3-3a4.5 4.5 0 0 1-6 5.500L8 21.500 3.500 17l8.500-8.500a4.500 4.500 0 0 1 2.500-2z"/>',people:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/>',film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.700 2.700L16 9.500"/>'};
 const si=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg>`;
 $('#soonGrid').innerHTML=ISSUE.posts.filter(p=>p.soon).map((p,k)=>{const i=ISSUE.posts.indexOf(p),[intro,list='']=p.text.split('\n\n'),pts=list.split('\n• '),st=`<span class="st">${esc(p.soon[0])}</span>`;
-  return k?`<button type="button" class="sn" id="${p.id}" data-i="${i}"><span class="top${p.bg?' cut':p.cover?' pic':''}"${p.bg?` style="background:${p.bg}"`:''}>${p.cover?coverTag(p):si(p.soon[1])}<b>${esc(p.soon[2])}</b>${st}${p.clip?`<i class="ic">${PLAY}</i>`:''}</span><span class="bd"><span class="h">${esc(p.title)}</span><span class="p">${esc(intro)}</span><span class="rd">Read more →</span></span></button>`
-  :`<button type="button" class="sn lead" id="${p.id}" data-i="${i}">${p.cover?`<span class="im${p.bg?' art':''}"${p.bg?` style="background:${p.bg}"`:''}><img src="${p.cover}" alt="" loading="lazy"></span>`:''}<span class="a">${st}<span class="h">${esc(p.title)}</span><span class="p">${esc(intro)}</span><span class="rd">Read more →</span></span>${pts.length>1?`<span class="b"><b>${esc(pts[0])}</b>${pts.slice(1).map(t=>`<span>${si('check')}${esc(t)}</span>`).join('')}</span>`:''}</button>`}).join('');
+  return k?`<button type="button" class="sn" id="${p.id}" data-i="${i}"><span class="top${p.bg?' cut':p.cover?' pic':''}"${p.bg?` style="background:${p.bg}"`:''}>${p.cover?coverTag(p):si(p.soon[1])}<b>${esc(p.soon[2])}</b>${st}${p.clip?`<i class="ic">${PLAY}</i>`:''}</span><span class="bd"><span class="h">${esc(p.title)}</span><span class="p">${esc(intro)}</span><span class="rd">Read more&nbsp;→</span></span></button>`
+  :`<button type="button" class="sn lead" id="${p.id}" data-i="${i}">${p.cover?`<span class="im${p.bg?' art':''}"${p.bg?` style="background:${p.bg}"`:''}><img src="${p.cover}" alt="" loading="lazy"></span>`:''}<span class="a">${st}<span class="h">${esc(p.title)}</span><span class="p">${esc(intro)}</span><span class="rd">Read more&nbsp;→</span></span>${pts.length>1?`<span class="b"><b>${esc(pts[0])}</b>${pts.slice(1).map(t=>`<span>${si('check')}${esc(t)}</span>`).join('')}</span>`:''}</button>`}).join('');
 $$('.sn').forEach(c=>c.onclick=()=>openPost(+c.dataset.i));
 if(!still){const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?playClip(e.target):e.target.pause()),{threshold:.4});$$('.card .clip,.sn .clip').forEach(v=>io.observe(v))}
 const matchTag=tag=>fTag==='all'||tag===fTag;
 const visible=()=>ISSUE.posts.filter(p=>ISSUE.posts[cur].soon?p.soon:!p.soon&&matchTag(p.tag));
 $$('[data-ft]').forEach(b=>b.onclick=()=>{fTag=b.dataset.ft;$$('[data-ft]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   $$('#posts .card').forEach(c=>{c.hidden=!matchTag(c.dataset.tag)})});
+drawCounts();
 $$('.card[data-i]').forEach(c=>c.onclick=()=>openPost(+c.dataset.i));
 const pv=$('#pv');
 const playBtn=src=>{const i=ISSUE.videos.findIndex(v=>v.poster===src);return i<0?'':`<button type="button" class="btn paper" data-play="${i}" style="position:absolute;inset:0;margin:auto;width:max-content;height:max-content;z-index:2">${ICON.play.replace('<svg','<svg fill="currentColor"')}Watch video</button>`};
@@ -1203,9 +1252,12 @@ slideBtn();
 $('#phPause').onclick=()=>{pOff=!pOff;slideBtn();slidePaint()};
 $('#phPrev').onclick=()=>slideGo(pi-1);$('#phNext').onclick=()=>slideGo(pi+1);
 $('#pvBars').onclick=e=>{const b=e.target.closest('[data-k]');if(b)slideGo(+b.dataset.k)};
+// the story's own Instagram and LinkedIn posts, unless already linked above
+const postLinks=p=>{const a=[p.src,p.li].filter(l=>l&&!(p.links||[]).some(x=>x.href===l.href));
+  return a.length?`<span class="posts-l">${a.map(l=>`<a class="link" href="${l.href}" target="_blank" rel="noopener">${esc(/^(Instagram|LinkedIn)$/.test(l.label)?'See it on '+l.label:l.label)} →</a>`).join('')}</span>`:''};
 function openPost(i){cur=i;const p=ISSUE.posts[i],multi=p.images.length>1;
   const text=!p.images.length; // no photo or video: text-only view
-  $('.pv-media').hidden=text;$('#pv .av').hidden=!p.images.length;$('.pv-in').style.gridTemplateColumns=text?'minmax(0,1fr)':'';pv.style.maxWidth=text&&innerWidth>=860?'640px':'';
+  $('.pv-media').hidden=text;$('#pv .av').hidden=!p.images.length;$('.pv-in').style.gridTemplateColumns=text?'minmax(0,1fr)':'';$('.pv-in').style.height=text&&innerWidth>=860?'auto':'';pv.style.maxWidth=text&&innerWidth>=860?'640px':'';
   $('#pvSlides').innerHTML=p.images.map((src,k)=>`<div class="sl${p.fit&&!/\.svg$/.test(src)||/\/(ig|li)-/.test(src)?' fit':''}" style="--bg:url('${src}')"><img src="${src}" alt="${esc(p.author)}, photo ${k+1} of ${p.images.length}">${p.clip&&!k?clipTag(p)+filmBtn(p):playBtn(src)}</div>`).join('');$('#pvSlides').scrollLeft=0;
   $('#pvStage').classList.toggle('single',!multi);
   $('#pvBars').innerHTML=multi?p.images.map((_,k)=>`<button type="button" data-k="${k}" aria-label="Show ${k+1} of ${p.images.length}"><i><b></b></i></button>`).join(''):'';
@@ -1217,8 +1269,9 @@ function openPost(i){cur=i;const p=ISSUE.posts[i],multi=p.images.length>1;
     +(p.sample?'<span class="sample">Sample data</span>':'')
     +(p.note?`<span class="small">${esc(p.note)}</span>`:'')
     +(p.link?`<a class="link" href="${p.link.href}" target="_blank" rel="noopener">${esc(p.link.label)} →</a>`:'')
-    +(p.links||[]).filter(l=>!ISSUE.videos.some(v=>v.id&&l.href.includes(v.id))).map(l=>`<a class="link" href="${l.href}" target="_blank" rel="noopener">${esc(l.label)} →</a>`).join('');
-  const st=reacts[p.id]||{};$$('#pv .act[data-r]').forEach(b=>b.setAttribute('aria-pressed',!!st[b.dataset.r]));
+    +(p.links||[]).filter(l=>!ISSUE.videos.some(v=>v.id&&l.href.includes(v.id))).map(l=>`<a class="link" href="${l.href}" target="_blank" rel="noopener">${esc(l.label)} →</a>`).join('')
+    +postLinks(p);
+  const st=reacts[p.id]||{};$$('#pv .act[data-r]').forEach(b=>b.setAttribute('aria-pressed',!!st[b.dataset.r]));drawCounts();
   const vis=visible(),pos=vis.indexOf(p);$('#pvPos').textContent=`${pos+1} of ${vis.length}`;
   $('#pvPrev').disabled=$('#pvNext').disabled=vis.length<2;
   $('#pvScroll').scrollTop=0;$('.pv-in').scrollTop=0;
@@ -1229,7 +1282,7 @@ function step(d){const vis=visible();if(!vis.length)return;const pos=vis.indexOf
 $('#pvPrev').onclick=()=>step(-1);$('#pvNext').onclick=()=>step(1);
 pv.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('.slides'))return;if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
 pv.addEventListener('close',()=>{const c=document.getElementById(ISSUE.posts[cur].id);if(c)c.focus({preventScroll:true})});
-$$('#pv .act[data-r]').forEach(b=>b.onclick=()=>{const id=ISSUE.posts[cur].id,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);reacts[id]=reacts[id]||{};reacts[id][b.dataset.r]=on;store.set('reacts',reacts);if(on&&b.dataset.r==='cheer')burst($('#pvMedia'))});
+$$('#pv .act[data-r]').forEach(b=>b.onclick=()=>{const id=ISSUE.posts[cur].id,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);reacts[id]=reacts[id]||{};reacts[id][b.dataset.r]=on;store.set('reacts',reacts);addCount(id,b.dataset.r,on?1:-1);drawCounts();sendReact(id,b.dataset.r);if(on&&b.dataset.r==='cheer')burst($('#pvMedia'))});
 (function(){const sl=$('#pvSlides');
   // a swipe settles on another photo: carry on from there
   let t;sl.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(sl.scrollLeft/sl.clientWidth);if(i!==pi&&i<pn){stopInline();pi=i;pp=0;slidePaint()}},140)},{passive:true});
@@ -1268,7 +1321,7 @@ function showPage(slug,top){
   $('.back').hidden=!slug;$('.mode').hidden=!!slug;
   // home: two cards for each page. A page: the stories, then three cards for the other page
   $('#more').innerHTML=ISSUE.more.filter(c=>c.slug!==slug).map(c=>`<a class="card" href="${hrefOf(c.slug)}" data-go="${c.slug}" target="_top"><span class="ph"${c.bg?` style="background:${c.bg}"`:''}><img class="${c.bg?'art':''}" src="${c.img}" alt="" loading="lazy"><span class="tg">${esc(c.tag)}</span><span class="num"><b>${esc(c.n)}</b><small>${esc(c.l)}</small></span></span>
-  <span class="bd"><b>${esc(c.title)}</b><small>${esc(c.text)}</small><span class="rd">${esc(c.go)} →</span></span></a>`).join('');
+  <span class="bd"><b>${esc(c.title)}</b><small>${esc(c.text)}</small><span class="rd">${esc(c.go)}&nbsp;→</span></span></a>`).join('');
   const name=`${ISSUE.number} · ${ISSUE.quarter}`,t=slug?`${ISSUE.pages.find(p=>p.slug===slug).title} · ${ISSUE.number}`:name;document.title=t;host.document.title=t;
   if(slug==='saathi-earnings')drawSeg(ISSUE.impact.segments[0].id);
   scrollTo({top:top?0:spot[slug]||0,behavior:'instant'})}
@@ -1281,6 +1334,8 @@ host.addEventListener('popstate',onBack);addEventListener('pagehide',e=>{if(!e.p
 /* ---- get involved ---- */
 const WI={laptop:'<rect x="4.5" y="5" width="15" height="10.500" rx="1.500"/><path d="M2.500 19h19"/>',shop:'<path d="M4 10v9.500h16V10M3 10l2-5.500h14L21 10c0 1.700-1.300 2.500-3 2.500s-3-.8-3-2.500c0 1.700-1.300 2.500-3 2.500S9 11.700 9 10c0 1.700-1.300 2.500-3 2.500S3 11.700 3 10zM10 19.500V15.500h4v4"/>',cap:'<path d="M2 9l10-4.500L22 9l-10 4.500z"/><path d="M6 11v4.500c3.500 3 8.500 3 12 0V11"/>'};
 $('#ways').innerHTML=ISSUE.ways.map(w=>`<div class="way"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true">${WI[w[0]]}</svg></span><div><p>${esc(w[1])}</p><a class="brk" href="${w[3]}" target="_blank" rel="noopener">${esc(w[2])}${arrow}</a></div></div>`).join('');
+/* ---- feedback: opens the reader's email app; a button, so the address is not shown on the page ---- */
+$('#fbMail').onclick=()=>{location.href='mailto:support@thesama.in?subject='+encodeURIComponent(`Feedback on Sama Monthly, ${ISSUE.quarter}`)};
 /* ---- footer ---- */
 $('#footLine').textContent=`${ISSUE.footer.line} · ${ISSUE.number}, ${ISSUE.quarter}`;
 $('#footLinks').innerHTML=ISSUE.footer.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('');

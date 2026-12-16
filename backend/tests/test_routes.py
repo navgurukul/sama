@@ -22,6 +22,8 @@ PUBLIC = {
     ("GET", "/api/public/live-map-stats"),
     ("GET", "/api/public/impact-stats"),
     ("GET", "/api/public/corporate-impact"),
+    ("GET", "/api/public/newsletter/reactions"),
+    ("POST", "/api/public/newsletter/reactions"),
 }
 # Legacy dispatchers call authorize() per operation type inside the handler.
 PER_OPERATION = {
