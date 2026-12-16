@@ -92,16 +92,16 @@ const RouteLoadingFallback = () => (
   </div>
 );
 
-const SamaQuarterly = () => {
+const SamaNewsletter = () => {
   useEffect(() => {
-    document.title = "Sama Quarterly · Q3 2026";
+    document.title = "Sama Monthly · December 2026";
   }, []);
 
   return (
-    <div style={{ position: 'fixed', inset: 0, width: '100vw', height: '100vh', zIndex: 99999, background: '#FBFAF7' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: '#FBFAF7' }}>
       <iframe
-        src="/sama-quarterly/index.html"
-        title="Sama Quarterly · Q3 2026"
+        src="/sama-newsletter/index.html"
+        title="Sama Monthly · December 2026"
         style={{
           width: '100%',
           height: '100%',
@@ -149,7 +149,8 @@ function App() {
               <Route path="/ngo-information" element={<EditorialCorporate />} />
               <Route path="/statutory-disclosures" element={<EditorialCorporate />} />
               <Route path="/about" element={<Navigate to="/" replace />} />
-              <Route path="/sama-quarterly" element={<SamaQuarterly />} />
+              <Route path="/sama-newsletter" element={<SamaNewsletter />} />
+              <Route path="/sama-quarterly" element={<Navigate to="/sama-newsletter" replace />} />
               {/* Private: new-joinee onboarding journey (Sama staff only: ops + admin) */}
               <Route path="/onboarding" element={
                 <PrivateRoute reqired={'ops'}>
