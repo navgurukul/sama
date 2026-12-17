@@ -43,8 +43,8 @@ export const seoRoutes = {
       "Our December 2026 newsletter: stories of the students, women entrepreneurs and partners putting refurbished laptops to work across India.",
     canonical: `${BASE_URL}/sama-newsletter`,
     ogType: "website",
-    ogImage: `${BASE_URL}/og-newsletter-2026.jpg`,
-    ogImageAlt: "Sama in 2026: What a laptop made possible. Sama Digital Foundation, a digital world within reach."
+    ogImage: `${BASE_URL}/og-newsletter-collage.jpg`,
+    ogImageAlt: "Sama Digital Foundation. A digital world within reach. Photos of students with their laptops."
   },
 
   about: {
