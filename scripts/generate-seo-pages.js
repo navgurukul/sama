@@ -342,8 +342,8 @@ const newsletter = {
   title: "Sama in 2026: What a laptop made possible",
   description:
     "Our December 2026 newsletter: stories of the students, women entrepreneurs and partners putting refurbished laptops to work across India.",
-  image: `${BASE_URL}/og-newsletter-2026.jpg`,
-  imageAlt: "Sama in 2026: What a laptop made possible. Sama Digital Foundation, a digital world within reach.",
+  image: `${BASE_URL}/og-newsletter-collage.jpg`,
+  imageAlt: "Sama Digital Foundation. A digital world within reach. Photos of students with their laptops.",
 };
 
 function newsletterPage(template) {
