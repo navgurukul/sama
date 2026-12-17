@@ -64,7 +64,7 @@ body.is-deep .skim-only{display:none}
 .bar-in{display:flex;align-items:center;gap:12px;height:58px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
 .brand img{height:26px;width:auto}
-@media (max-width:419px){.brand span{display:none}}
+@media (max-width:479px){.brand span{display:none}}
 .brand span{font:700 12px var(--display);color:var(--sage-ink);background:var(--sage-soft);white-space:nowrap;border-radius:99px;padding:5px 10px}
 .bar .grow{flex:1}
 .mode{display:inline-flex;background:var(--paper);border-radius:99px;padding:3px;border:1px solid var(--line)}
@@ -102,11 +102,36 @@ body.is-deep .skim-only{display:none}
 .sixty[hidden]{display:none}
 .sixty h3{font-size:17px;display:flex;align-items:center;gap:10px;padding-bottom:16px}
 .sixty h3 svg{width:22px;height:22px;padding:1px;flex:none;color:var(--sage-ink)}
-.sixty ol{margin:0;padding:0;list-style:none;flex:1;display:grid;column-gap:32px;counter-reset:s}
-.sixty li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-content:center;padding-block:11px;border-top:1px solid var(--line);font-size:15px;line-height:22px;color:var(--text);text-wrap:pretty}
-.sixty li::before{counter-increment:s;content:counter(s);font:700 12px/1 var(--display);color:var(--sage-ink);background:var(--sage-soft);width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
-.sixty li b{font-weight:700;color:var(--ink)}
-@media (min-width:720px) and (max-width:959px){.sixty ol{grid-template-columns:repeat(2,minmax(0,1fr))}.sixty li{align-content:start}.sixty li:last-child:nth-child(odd){grid-column:1/-1}}
+.gl{--in:clamp(10px,3.6vw,22px);flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;align-content:stretch}
+.gl button{appearance:none;border:0;background:none;margin:0;text-align:left;color:inherit;cursor:pointer;min-width:0;font:400 14px/1.45 var(--body);-webkit-tap-highlight-color:transparent}
+.gl .n{display:block;font:800 clamp(21px,6.4vw,30px)/1 var(--display);letter-spacing:-.02em;color:var(--sage-ink);white-space:nowrap}
+.gl .t{display:block;margin-top:8px;font:700 14px/1.35 var(--display);letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.gl .s{display:block;margin-top:4px;color:var(--text);text-wrap:pretty}
+.gl .go{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.gl .top{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--sage-ink);color:#FFF;border-radius:12px;padding:20px 0;margin-bottom:10px}
+.gl .top>div,.gl .half{min-width:0;padding-inline:var(--in)}
+.gl .top>div+div{border-left:1px solid rgba(255,255,255,.28)}
+.gl .top .n{font-size:clamp(18px,6.7vw,34px);color:#FFF}
+.gl .top .u{display:block;margin-top:6px;font:700 clamp(13px,3.9vw,15px)/1.3 var(--display);letter-spacing:-.01em;color:#CFE3CA}
+.gl .top .s{font-size:14px;line-height:1.45;color:#EEF3EC;max-width:120px;text-wrap:balance}
+.gl .lead-n{grid-column:1/-1;position:relative;background:var(--wash);border-radius:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:18px 0;margin-bottom:8px;transition:background .2s}
+.gl .half{display:block}.gl .half+.half{border-left:1px solid #CBD8C8}
+.gl .lead-n .go{color:var(--sage-ink);position:absolute;right:var(--in);top:20px;width:18px;height:18px}
+.gl .bar{display:block;height:8px;margin-top:16px;border-radius:8px;background:#CBD8C8;overflow:hidden}
+.gl .bar i{display:block;height:100%;width:var(--p);border-radius:8px;background:var(--sage-ink);transform-origin:0 50%;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.gl.wait .bar i{transform:scaleX(0)}
+.gl .tile{padding:18px 4px 18px var(--in);border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-start}
+.gl .tile.r{border-left:1px solid var(--line)}
+.gl .tile.w{grid-column:1/-1}
+.gl .note{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px var(--in);font-size:15px;color:var(--text)}
+.gl .note b{color:var(--ink)}.gl .note .go{color:var(--sage-ink)}
+.gl button:focus-visible{outline:3px solid var(--moss);outline-offset:2px;border-radius:12px}
+@media (hover:hover){.gl .lead-n:hover{background:var(--sage-soft)}.gl button:hover .go{transform:translateX(4px)}.gl .tile:hover .t,.gl .note:hover b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}}
+@media (max-width:339px){.gl .n{font-size:19px}.gl .top .n{font-size:19px}.gl .top .u{font-size:12px}.gl .tile,.gl .tile.r{grid-column:1/-1;border-left:0}.gl .lead-n{grid-template-columns:minmax(0,1fr)}.gl .half+.half{border-left:0;margin-top:14px}}
+@media (min-width:560px){.gl .top .s{max-width:27ch}.gl .n{font-size:28px}.gl .top .n{font-size:34px}.gl .lead-n .n{font-size:31px}.gl .t{font-size:15px}.gl .lead-n{padding-block:20px}}
+@media (min-width:960px){.sixty{padding:22px 24px 6px}.gl .lead-n{padding-block:18px}.gl .top{padding-block:18px}.gl .bar{margin-top:12px}.gl .tile{padding-block:15px}}
+/* wide screens: the headline number and its words sit side by side, so the card stays level with the intro */
+@media (min-width:1280px){.gl .lead-n{padding-block:16px}.gl .tile{padding-block:14px}}
 
 /* highlights */
 .hl{display:flex;gap:16px;overflow-x:auto;padding-block:16px 8px;scrollbar-width:none}
@@ -122,7 +147,7 @@ body.is-deep .skim-only{display:none}
 .hl span{font:600 11.5px/1.2 var(--display);color:var(--ink);text-align:center}
 
 /* stories: card grid + viewer */
-@media (min-width:960px){.hero-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:stretch;gap:48px}.hero h1{font-size:clamp(46px,5vw,84px)}.hero h1 em{font-size:.57em}.hero .lede{font-size:clamp(17px,1.35vw,20px)}.hero{padding-block:44px 24px}.sixty{padding:26px 28px 12px}.sixty h3{font-size:20px}.sixty li{font-size:clamp(15px,1.15vw,17px);line-height:1.5}.hl{gap:22px}.hl button{width:96px}.hl .ring{width:92px;height:92px}.hl span{font-size:13px}.hero-main .hl{margin-top:auto;padding-bottom:0}}
+@media (min-width:960px){.hero-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:stretch;gap:48px}.hero h1{font-size:clamp(46px,5vw,84px)}.hero h1 em{font-size:.57em}.hero .lede{font-size:clamp(17px,1.35vw,20px)}.hero{padding-block:44px 24px}.sixty h3{font-size:20px}.hl{gap:22px}.hl button{width:96px}.hl .ring{width:92px;height:92px}.hl span{font-size:13px}.hero-main .hl{margin-top:auto;padding-bottom:0}}
 /* stories: one even grid of upright photo cards, every card the same shape. the last one (.turn) invites the reader in */
 .feed-head{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:24px}
 .feed-head .sec-head{margin:0}
@@ -261,6 +286,7 @@ body.is-deep .card .bd .ex{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-
 .letter-text li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;counter-increment:n}
 .letter-text li::before{content:counter(n);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--sage-soft);color:var(--sage-ink);font:700 12.5px/1 var(--display)}
 .letter-text li b{color:var(--ink)}
+.letter-text .fine{margin-top:8px;padding-top:16px;border-top:1px solid var(--line);font-size:.92em;line-height:1.55}
 .letter-text h4{margin:10px 0 -8px;font:700 16px/1.4 var(--display);letter-spacing:-.01em;color:var(--ink)}
 .custody{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:600 12px var(--display);color:var(--ink);background:var(--paper);border:1px dashed var(--moss);border-radius:10px;padding:9px 11px}
 .custody .k{font:700 10px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--moss);width:100%}
@@ -594,13 +620,17 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
 @media (pointer:coarse){.seg button,.mode button{min-height:38px;display:inline-flex;align-items:center}.pv-x,.sv-head button{width:42px;height:42px}.pv-nav button{min-height:44px}}
 @media (hover:none){.sn:hover{transform:none;box-shadow:none}.sn:hover .top.pic>img,.sn:hover .top>.clip,.sn:hover .im img{transform:none}}
 /* names wrap instead of being cut off */
+/* laptops and up: equal halves, so the numbers have room and the intro stays level with them */
+/* landscape tablets and small laptops: the numbers go under the intro, full width */
+@media (min-width:960px) and (max-width:1279px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:24px}}
 @media (max-width:359px){.mode button{padding-inline:9px;font-size:12px}.hero h1{font-size:34px}}
 @media (max-width:299px){.card .tg{font-size:10px}.card .num b{font-size:17px}.card .num b.say{font-size:13px}.card .num b.fig{font-size:20px}.card .bd .ex{overflow-wrap:anywhere}.card .bd b{font-size:13px}.pv-nav span{font-size:11px}}
 @media (min-width:960px) and (max-width:1199px){.hl{gap:14px}.hl button{width:80px}.hl .ring{width:76px;height:76px}.hl span{font-size:12px}}
+@media (min-width:1280px){.hero-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}.hero .lede{font-size:clamp(19px,1.48vw,22px)}.hl{gap:12px;justify-content:space-between}.hl button{flex:0 1 100px;min-width:0}.hl .ring{width:min(96px,100%);height:auto;aspect-ratio:1}}
 /* large monitors use more of the width */
 @media (min-width:1800px){:root{--w:1640px}}
 /* AI Didi: the whole screenshot, uncropped and uncovered, scaled to whatever size the card is. it starts under the tag */
-#computer-didi .ph img{box-sizing:border-box;object-fit:contain;object-position:center;padding:44px 10px 12px;background:linear-gradient(#74926F,#2F402C)}
+#computer-didi .ph img{box-sizing:border-box;object-fit:contain;object-position:center;padding:44px 10px 12px;background:linear-gradient(#DCE6DA,#AFC4AA)}
 #computer-didi .ph::after,#computer-didi .num{display:none}
 /* its pop-up: each picture whole; the caption has its own space below on a laptop, and steps aside on a phone or tablet */
 .slides .sl.fit[style*="#"] img{box-sizing:border-box;object-position:center;padding:40px 14px 18px}
@@ -623,7 +653,7 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
 @media (min-width:2300px){.turn .tp{min-height:480px}}
 @media (hover:hover){.turn:hover .tp img{transform:scale(1.03)}.turn:hover .tgo svg{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.turn .tp img,.turn .tgo svg{transition:none}}
-@media (min-width:2300px){:root{--w:2040px}.cards{grid-template-columns:repeat(6,minmax(0,1fr))}.hero .lede{font-size:22px}.sixty li{font-size:19px}.sn .p{font-size:16px}dialog.pv{width:1400px}.pv-in{height:min(900px,calc(var(--vh) - 40px))}}
+@media (min-width:2300px){:root{--w:2040px}.cards{grid-template-columns:repeat(6,minmax(0,1fr))}.hero .lede{font-size:22px}.gl .s{font-size:17px}.gl .t{font-size:18px}.gl .n{font-size:36px}.gl .top .n{font-size:46px}.gl .top .u{font-size:19px}.gl .top .s{font-size:16px}.gl .lead-n .n{font-size:41px}.sn .p{font-size:16px}dialog.pv{width:1400px}.pv-in{height:min(900px,calc(var(--vh) - 40px))}}
 /* a rotated phone: little height, so the top bar is slimmer and stories go side by side */
 @media (max-height:500px) and (min-width:560px){
   html{scroll-padding-top:60px}
@@ -676,7 +706,7 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
         </div>
         <aside class="sixty" aria-labelledby="sixtyH">
           <h3 id="sixtyH"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span id="sixtyTitle"></span></h3>
-          <ol id="sixty"></ol>
+          <div class="gl" id="sixty"></div>
         </aside>
       </div>
     </div>
@@ -804,15 +834,21 @@ const ISSUE = {
     lede: "As 2026 comes to a close, everyone at Sama has been reflecting about the many hands our laptops passed through this year. They include the donors who donated them, the teams who gave them a second life, and the students, women and families who now open them every day to learn, earn and build something of their own. This edition brings together some of our favourite moments from the last few months. Thank you for being part of every one of them, and for walking with us into the year ahead."
   },
   sixtyTitle: "2026 at a glance",
-  // Add, remove or reorder points freely: numbering and layout adjust on their own.
-  sixty: [
-    "<b>13,788 students in Dhamtari</b>, 7,837 of them girls, now have access to digital learning after Sama's MoU with the district across 120 schools.",
-    "<b>600 laptops</b> donated by Amazon and refurbished by Sama now run the Foundation for Innovation and Action's PRAGATI Classrooms in Churu, Rajasthan.",
-    "<b>1,580 more students</b> learning digital skills with partner NGOs: 1,200 with Project Shiksha in Karnataka, in their own language, and 380 at Manav Village Academy in Gonda.",
-    "New Sama Saathi centres opened in <b>Gadchiroli and Dhonda</b>, and one Saathi, Shrutika, earned <b>₹10,000 in a single week</b>.",
-    "Featured in <b>Hindustan Times Genesis</b> in November.",
-    "<b>Next up:</b> 5 new Saathi centres and AI Didi in classrooms."
+  // The two totals of the year, side by side at the top. n: number, u: what it is, s: the note under it
+  sixtyTop: [
+    { n:"10,753", u:"Laptops", s:"Number of laptops donated to us this year" },
+    { n:"2,15,060", u:"Beneficiaries", s:"Number of people whose lives we’ve touched this year" }
   ],
+  // n: the number (it counts up). t: what it counts. s: one short line more. open: the story it leads to.
+  // The first one is the headline; its bar (n, t) sits beside it and shows part of whole. Add, remove or reorder the rest freely.
+  sixty: [
+    { n:"13,788", t:"Students in Dhamtari now have access to digital learning", s:"After Sama’s MoU with the district.", bar:{ part:7837, whole:13788, n:"7,837", t:"Of them are girls (57%)" }, open:"amazon-future-engineer" },
+    { n:"600", t:"Laptops in Churu, Rajasthan", s:"Donated by Amazon, now running the Foundation for Innovation and Action’s PRAGATI Classrooms.", open:"churu" },
+    { n:"1,580", t:"More students learning digital skills", s:"1,200 with Project Shiksha in Karnataka and 380 at Manav Village Academy in Gonda.", open:"project-shiksha" },
+    { n:"₹10,000", t:"Earned in a single week", s:"By Shrutika, a Sama Saathi. New centres also opened in Gadchiroli and Dhonda.", open:"shrutika" },
+    { n:"6", t:"New Saathi centres next", s:"Coming up, along with AI Didi in classrooms.", open:"five-more-saathis" }
+  ],
+  sixtyNote: { t:"Featured in <b>Hindustan Times Genesis</b> in November", open:"ht-genesis" },
 
   // Story circles. fit: show the whole photo on a soft blurred background. pos: which part stays in view when the photo fills the screen
   highlights: [
@@ -842,9 +878,10 @@ const ISSUE = {
     { id:"dec-partnerships", label:"Partnerships", cover:"img/li-dec-eaton-group.jpg", slides:[
       { img:"img/li-dec-eaton-group.jpg", fit:true, k:"Eaton India × Udayan Care", n:"Eaton", t:"Eaton’s retired laptops now power a fellowship for young women.", s:"" },
       { img:"img/dec-eaton-row.jpg", k:"Eaton India × Udayan Care", n:"", t:"Udayan Shalini Fellowship", s:"Sama’s refurbished laptops are now powering their education." },
-      { img:"img/li-dec-afe-2.jpg", k:"Amazon Future Engineer", n:"14,213", t:"learning sessions across 120 schools", s:"1 September to 14 December." },
+      { img:"img/li-dec-afe-2.jpg", k:"Amazon Future Engineer", n:"19,229", t:"learning sessions across 113 schools", s:"1 September to 16 December." },
       { img:"img/dec-hyd24-group.jpg", fit:true, k:"Amazon HYD24 × Bala Vikasa", n:"", t:"Laptop donation on the first anniversary of Amazon HYD24", s:"Ten students from Bala Vikasa, our partner NGO, attended the event." },
-      { img:"img/dec-hyd24-handover.jpg", k:"Amazon HYD24 × Bala Vikasa", n:"", t:"Students spoke on how laptops were helpful to them", s:"" }
+      { img:"img/dec-hyd24-handover.jpg", k:"Amazon HYD24 × Bala Vikasa", n:"", t:"Students spoke on how laptops were helpful to them", s:"" },
+      { img:"img/dec-sp-global.webp", pos:"48% 50%", k:"S&P Global", n:"240", t:"S&P laptops deployed for skilling and digital literacy", s:"Out of 300 donated from its Hyderabad office." }
     ]},
     { id:"dec-giving", label:"Giving back", cover:"img/cov-dec-joy.jpg", slides:[
       { video:"video/joy-of-repair.mp4", img:"img/ig-dec-joy.jpg", k:"Operations Team", n:"", t:"Watch our Operations Team members, speak about the Joy of Repair", s:"" },
@@ -856,15 +893,17 @@ const ISSUE = {
     { id:"dec-recognition", label:"Recognition", cover:"img/cov-dec-recog.jpg", slides:[
       { img:"img/ig-dec-ht-post.jpg", fit:true, k:"Recognition", n:"", t:"Hindustan Times Genesis, November", s:"Sama’s second-life model in the national press." },
       { img:"img/li-htgenesis.jpg", fit:true, k:"Recognition", n:"", t:"Among the entrepreneurs building India’s next opportunity economy", s:"" },
-      { img:"img/ig-dec-delta.jpg", fit:true, k:"the^delta", n:"", t:"the^delta told our founding story", s:"" }
+      { img:"img/dec-delta-cohort.webp", fit:true, k:"the^delta", n:"1 of 5", t:"selected for the 2026 the^delta incubator", s:"From more than 480 applications." },
+      { img:"img/dec-sez-laptops.webp", fit:true, k:"Special Economic Zones", n:"650+", t:"laptops received through a new, approved route", s:"To be refurbished and put to work in schools." }
     ]},
     // open: "Read more" on the slide opens that story
-    { id:"dec-soon", label:"Coming soon", cover:"img/ai-didi-face.svg", slides:[
-      { img:"img/ai-didi-ram.png", fit:true, bg:"#DCE6DA", open:"computer-didi", k:"AI Didi", n:"", t:"AI Didi is now in classrooms", s:"An AI elder sister who lives on the laptop. She is being tested with students in Chhattisgarh." },
-      { img:"img/ai-didi-clean.webp", fit:true, bg:"#DCE6DA", open:"computer-didi", k:"AI Didi", n:"", t:"She guides each child step by step", s:"First confidence, then typing, then building with AI. All in the child’s own language." },
+    { id:"dec-soon", label:"Coming soon", cover:"img/dec-didi-face.svg", slides:[
+      { img:"img/dec-didi-chat.webp", fit:true, bg:"#DCE6DA", open:"computer-didi", k:"AI Didi", n:"", t:"AI Didi is now in classrooms", s:"She is being tested with students in Chhattisgarh." },
+      { img:"img/dec-didi-home.webp", fit:true, bg:"#DCE6DA", open:"computer-didi", k:"AI Didi", n:"", t:"An AI elder sister who lives on the laptop", s:"She speaks the child’s language." },
+      { img:"img/dec-didi-desktop.webp", fit:true, bg:"#DCE6DA", open:"computer-didi", k:"AI Didi", n:"", t:"She guides each child step by step", s:"First confidence, then typing, then building with AI. All in the child’s own language." },
       { img:"img/cs-stages.jpg", fit:true, open:"dashboard-photos", k:"Operations Team", n:"", t:"Step-by-step photo updates on the dashboard", s:"A photo of each laptop at every stage of refurbishment, from Stage 1 to Stage 3." },
       { video:"video/clip-course.mp4", silent:true, img:"img/cs-course.jpg", open:"open-source-course", k:"Operations Team", n:"", t:"A free, open-source course on laptop repair", s:"Open to anyone who wants to learn." },
-      { img:"img/cs-kendra.jpg", fit:true, open:"five-more-saathis", k:"Sama Saathi", n:"5", t:"new Sama Saathi centres in pipeline", s:"Across Madhya Pradesh and Maharashtra." },
+      { img:"img/cs-kendra.jpg", fit:true, open:"five-more-saathis", k:"Sama Saathi", n:"6", t:"new Sama Saathi centres in pipeline", s:"Across Ladakh, Madhya Pradesh and Telangana." },
       { img:"img/ig-dec-nazaria-post.jpg", fit:true, open:"nazaria", k:"Nazaria × Sama", n:"", t:"Youth Film Festival winners to get Macbooks refurbished by Sama", s:"" }
     ]}
   ],
@@ -975,16 +1014,16 @@ const ISSUE = {
       text:"Sama Digital Foundation has signed an MoU with Karo Sambhav, an authorised e-waste recycler on 2nd December, 2026. Whenever our technical team finds a device that isn’t worth refurbishing, Karo Sambhav collects it from our warehouse, tracks it until it reaches an authorised recycler under the E-Waste (Management) Rules, 2022, and issues a recycling certificate in Sama’s name. So, every laptop a company gives us either goes back into use with a learner or gets recycled responsibly, with proof." },
 
     { id:"amazon-future-engineer", tag:"Partnerships", author:"Amazon Future Engineer × Sama", place:"Dhamtari", av:"img/li-dec-afe-1.jpg",
-      images:["img/li-dec-afe-2.jpg","img/li-dec-afe-3.jpg","img/li-dec-afe-1.jpg"], stat:{ n:"14,213", l:"learning sessions, 1\u00a0September to 14\u00a0December" },
-      title:"How does a song get into your phone?",
-      text:"The laptops refurbished by Sama come with the AFE student app installed in them. The app uses short videos and quizzes to show students how technology works in real life. It works without the internet, and students can learn in English, Hindi, Tamil, Telugu, Marathi, Gujarati or Kannada. The objective is to help students from classes 5-12 get comfortable with laptops and the internet.\n\nAmazon Music's Career Tour starts with A.R. Rahman and ends with a chapter on licensing. In between, children meet the people who actually get a song onto a phone, like the designers and engineers who build the app, the label relations manager who sits between artists and the platform, the applied scientist who teaches the search to find a song even when the name is spelled wrong, and the lawyer who makes sure the rights are in order before anything plays.\n\nStudents learn through two short video tours. They finish Module 1 first, then Module 2.\n\nProgress so far (September to mid-December 2026): The Amazon Future Engineer programme has grown rapidly in three and a half months. Between 1 September and 14 December, students logged 14,213 learning sessions and about 4,595 hours of digital literacy learning across 120 schools and 6 NGO partners.\n\nProgramme on 16 December 2026: On Wednesday, 16 December, the Dhamtari District Administration is opening a Computer Lab at Govt. Nathuji Jagtap Nagar Palik Nigam Hr. Sec. School, Dhamtari. The lab marks Amazon's donation of 500 laptops for AI and digital literacy across 25 schools in the district. Hon'ble Member of Parliament Mrs. Rupkumari Choudhary will attend to recognise Amazon's contribution to digital inclusion in Dhamtari.\n\nThe district administration’s invitation to the Amazon and Sama teams says AFE opens the door to computer science and coding and gives students an early look at careers in technology and AI. For many of these children, it is the first time they have used a laptop, and teachers are keen to keep the programme going in their classrooms.",
+      images:["img/li-dec-afe-2.jpg","img/li-dec-afe-3.jpg","img/li-dec-afe-1.jpg"], stat:{ n:"19,229", l:"learning sessions, 1\u00a0September to 16\u00a0December" },
+      title:"Amazon Future Engineer career tours, now fully offline",
+      paras:true, text:"Through our partnership with Amazon Future Engineer (AFE), Sama is bringing AFE’s career tours to students in classes 5 to 12, and they run completely offline. Students can learn through short videos and quizzes in seven Indian languages, with no internet connection needed. That means the tours reach schools where connectivity is patchy or missing.\n\nThe three tours take students behind the scenes. The AWS Data Centre Tour shows where the internet’s data lives and how it reaches their phones, and introduces careers like Cloud Engineer and Cyber Security Expert. The Robotics Fulfilment Centre Tour follows an online order from click to box, showing how robots and machine learning speed up deliveries. The Amazon Music Tour answers a fun question: how does a song get onto your phone? Starting with A.R. Rahman, it introduces the engineers, scientists and lawyers who make that happen.\n\n## Progress so far\n\nBetween 1 September and 16 December 2026, students logged 19,229 learning sessions across 113 schools with our six partners. Dhamtari alone accounted for more than 10,500 of them.\n\n## 500 laptops for Dhamtari’s government schools\n\nOn 16 December 2026, the Dhamtari District Administration, with the Amazon and Sama teams, held a laptop donation event at Govt. Shiv Singh Verma Girls Higher Secondary School, Dhamtari. Hon’ble Mayor Shri Jagadish Ramu Rohra and District Education Officer Shri Jayant Nahata attended. The event marked Amazon’s donation of 500 laptops to 25 government schools in the district, and the opening of a new Computer Lab at Govt. Nathuji Jagtap Nagar Palika Nigam Higher Secondary School.",
       links:[{ label:"Watch video 1", href:"https://drive.google.com/file/d/1J3BS1P7nz5rsd3sGwSDpbmQp_MxvhDIH/view?usp=drive_link" },
              { label:"Watch video 2", href:"https://drive.google.com/file/d/16oIx_Nnu72YPitArXxkXlzaW_8eQZVze/view?usp=drive_link" },
              { label:"Watch video 3", href:"https://drive.google.com/file/d/1S4n8ViAqJsBwcGxFJtD8F6bSBS1OUy7Y/view?usp=drive_link" }] },
 
     /* ---- Coming soon ---- */
-    { id:"computer-didi", tag:"Coming soon", soon:["Being tested in Chhattisgarh","chat"], author:"AI Didi", place:"Chhattisgarh", av:"img/ai-didi-face.svg",
-      images:["img/ai-didi-ram.png","img/ai-didi-clean.webp"], cover:"img/ai-didi-ram.png", bg:"#DCE6DA", fit:true, note:"Pictures: screenshots of AI Didi on the laptop.", stat:{ n:"AI Didi", l:"an AI elder sister who lives on the laptop" },
+    { id:"computer-didi", tag:"Coming soon", soon:["Being tested in Chhattisgarh","chat"], author:"AI Didi", place:"Chhattisgarh", av:"img/dec-didi-face.svg",
+      images:["img/dec-didi-chat.webp","img/dec-didi-desktop.webp","img/dec-didi-home.webp"], cover:"img/dec-didi-chat.webp", bg:"#DCE6DA", fit:true, note:"Pictures: screenshots of AI Didi on the laptop.", stat:{ n:"AI Didi", l:"an AI elder sister who lives on the laptop" },
       title:"Schools: AI Didi is now in classrooms.",
       text:"Most children we meet are afraid they will break the laptop. To change that, we built AI Didi, an AI elder sister who lives on the laptop, speaks the child's language and guides her step by step: first confidence, then typing, then building with AI. AI Didi is now being tested with students in Chhattisgarh. We are watching closely where children get stuck, what keeps them coming back, and what needs to change before we take it further.\n\nAs we test, we are tracking:\n• Whether a child can use the laptop on her own\n• How her typing speed improves week by week\n• Whether she keeps coming back\n• Whether she moves from using AI for homework to building things of her own" },
 
@@ -998,21 +1037,31 @@ const ISSUE = {
       title:"A free, open-source course on laptop repair",
       text:"Our Operations Team is made up of technicians who give laptops a second life, and together they have refurbished more than 23,000 of them. We want that skill to reach far beyond one workshop. So Sama is turning what our team knows into a free, open-source course on basic laptop repair and refurbishment, open to anyone who wants to learn." },
 
-    { id:"five-more-saathis", tag:"Coming soon", soon:["In pipeline","people","5 new centres"], author:"Sama Saathi", place:"Madhya Pradesh and Maharashtra", av:"img/cs-kendra.jpg",
-      images:["img/cs-kendra.jpg"], cover:"img/cs-kendra.jpg", fit:true, note:"Photo: a Sama Saathi Kendra.", stat:{ n:"5", l:"new Sama Saathi centres in pipeline" },
-      title:"Five more Saathis on the way",
-      text:"Five more women are getting ready to bring digital services closer to the doorstep of their community. Sama has five new Sama Saathi centres in pipeline across Madhya Pradesh and Maharashtra that are set to become functional in the near future. That implies that five more women shall be earning on their own terms. Most of these to-be Saathis come from villages where an Aadhaar update or a scheme application means a day's journey to town. Each centre will run on laptops refurbished by Sama and donated through partners like you." },
+    { id:"five-more-saathis", tag:"Coming soon", soon:["In pipeline","people","6 new centres"], author:"Sama Saathi", place:"Ladakh, Madhya Pradesh and Telangana", av:"img/cs-kendra.jpg",
+      images:["img/cs-kendra.jpg"], cover:"img/cs-kendra.jpg", fit:true, note:"Photo: a Sama Saathi Kendra.", stat:{ n:"6", l:"new Sama Saathi centres in pipeline" },
+      title:"Six more Saathis on the way",
+      paras:true, text:"Six new Sama Saathi centres are on their way in Ladakh, Madhya Pradesh and Telangana which means five more women will soon be earning on their own terms. Most of them come from villages where an Aadhaar update or a scheme application means a day's journey to town. Their centres will bring those services to the community's doorstep, running on laptops refurbished by Sama and donated through partners like you.\n\n## Stanzin Spalzum | Rangdum, Ladakh\n\nA contractual teacher from the remote village of Rangdum, Stanzin is among the few young women from her community who have chosen to stay back and work locally. She hopes to set up a Sama Digi Kendra to provide digital services and explore online markets for local dairy and wool products.\n\n## Sita Kurmi | Kelwas, Madhya Pradesh\n\nAn ASHA worker since 2010, Sita is a single mother of two teenagers who chose to rebuild her life after leaving an abusive marriage. With a BA and a Master’s in Social Work, she wants to build a stable livelihood, set an example for her children and create a better environment for them to learn and grow.\n\n## Ram Babu Barkare | Kheri Khodra region, Madhya Pradesh\n\nRam Babu, 31, has a Diploma in Computer Applications and runs a bike-repair shop. Both he and his wife are persons with disabilities. He hopes to use his computer skills to bring basic digital and documentation services closer to a community that currently travels nearly 35 km to access them.\n\n## Ankita | Gojekan, Kamareddy, Telangana\n\nA 26-year-old mother of two, Ankita wants to become financially independent while continuing to care for her family. She plans to start a Sama Digi Kendra from her centrally located home, bringing services closer to villagers who currently travel 7–8 km for basic digital and documentation work.\n\n## Ravina Ahirwar | Khairana, Madhya Pradesh\n\nRavina already serves her community through a CSC ID, providing online transactions and KYC-related services using her mobile phone. A laptop and printer would help her expand this work and offer more services, something she cannot currently invest in herself.\n\n## Shradha Patel | Sagar, Madhya Pradesh\n\nA graduate currently pursuing an engineering diploma, Shradha is also the President of a 10-member Kalyani Self-Help Group. She hopes to use the Sama Digi Kendra not only to offer digital services but also to help her SHG take its proposed spices business forward through packaging, branding and online promotion.\n\nNote: The stories shared here have been published with the prior consent of the respective Sama Saathis. The selected Saathis come from economically underserved backgrounds, and many belong to communities where access to digital devices and essential online services remains limited. Their stories reflect their individual journeys and aspirations to build livelihoods while bringing these services closer to their communities." },
 
     { id:"nazaria", tag:"Coming soon", soon:["Youth Film Festival","film","Macbooks for winners"], author:"Nazaria × Sama", place:"Youth Film Festival", av:"img/ig-dec-nazaria-post.jpg",
       images:["img/ig-dec-nazaria-post.jpg"], cover:"img/cov-dec-nazaria.jpg", bg:"#ee4cb3", stat:{ say:["From phone","to MacBook"] },
       title:"Nazaria’s Youth Film Festival winners to get Macbooks refurbished by Sama",
       text:"Sama Digital Foundation is the Tech Partner to Nazaria’s Youth Film Festival. Some of the best stories that emanate directly from the grassroots often are shot on basic equipment, like a phone, but that should not let the stories go unheard. The winning submissions will receive Macbooks refurbished by Sama." },
 
+    { id:"sp-global", focus:"object-position:50% 100%;transform:scale(1.52);transform-origin:55% 88%", tag:"Partnerships", author:"S&P Global × Sama", place:"Hyderabad", av:"img/dec-sp-global.webp",
+      images:["img/dec-sp-global.webp"], fit:true, stat:{ n:"240", l:"S&P laptops deployed for skilling and digital literacy" },
+      title:"S&P Global donates 300 laptops to Sama",
+      paras:true, text:"This year, S&P Global became a new corporate partner, donating 300 laptops from its Hyderabad office. Sama’s Operations team in Pune prepared them for their next users. So far, 240 laptops have been deployed, and the remaining 60 have been earmarked.\n\n## Where the laptops are\n\nThe 240 deployed laptops are being used in government schools and colleges across Telangana, as well as through our Sama Saathi programme. In schools and colleges, they’re set up in dedicated computer labs. School students use them to build foundational digital skills and access digital learning tools. College students use them to prepare for work, including by building resumes and developing career skills.\n\nSama Saathi supports people from underserved communities who are already running initiatives such as community libraries, learning centres or local digital service points. The programme helps them grow these initiatives into sustainable sources of income." },
+
     /* ---- Recognition ---- */
-    { id:"the-delta", focus:"object-position:50% 100%;transform:scale(2.45);transform-origin:50% 100%", tag:"Recognition", author:"the^delta × Sama", place:"Incubator cohort", av:"img/dec-founder-manisha.jpg",
-      images:["img/ig-dec-delta.jpg"], cover:"img/cov-dec-delta.jpg", bare:true, stat:{ say:["How Sama","really began"] },
-      title:"To one company, it was an old laptop. To her, it was a new beginning.",
-      text:"the^delta told our founding story. In 2020, Manisha Sinha was running a residential technology programme where four or five students often shared one laptop. When the pandemic closed campuses, girls learning to code from home depended on the family’s only phone, and when it left the house, their learning stopped. The curriculum was ready and the girls were ready; the device was missing. Having spent years in the corporate sector, Manisha knew companies retire laptops that still work, so she began asking them to donate. Sama is now part of the^delta’s incubator cohort, working with mentors and ecosystem partners to prepare for scale. In October, Manisha also shared her reflections from charcha, the^delta’s gathering for social entrepreneurs." },
+    { id:"the-delta", focus:"object-position:52% 50%", tag:"Recognition", author:"the^delta × Sama", place:"2026 incubator cohort", av:"img/dec-delta-cohort.webp",
+      images:["img/dec-delta-cohort.webp"], fit:true, stat:{ n:"1 of 5", l:"from 480+ applications" },
+      title:"Sama joins the 2026 the^delta incubator cohort",
+      text:"Sama Digital Foundation was one of five organisations selected from more than 480 applications for the 2026 the^delta incubator. The programme brings together organisations working on practical solutions to social and livelihood challenges. Over the coming months, Sama will work with mentors, ecosystem partners and the the^delta team to strengthen its model and prepare to scale its work, connecting communities with refurbished devices and expanding access to digital learning and opportunity." },
+
+    { id:"sez-laptops", focus:"object-position:42% 50%", tag:"Recognition", author:"Sama Digital Foundation", place:"Special Economic Zones", av:"img/dec-sez-laptops.webp",
+      images:["img/dec-sez-laptops.webp"], fit:true, stat:{ n:"650+", l:"laptops received from Special Economic Zones" },
+      title:"A new route for laptops leaving Special Economic Zones",
+      text:"Sama has managed to find approved pathways to move laptops from Special Economic Zones, so devices that might otherwise remain unused can be refurbished and put to work in schools. The process gives businesses a way to direct surplus technology toward digital access, while ensuring each device follows a clear route. So far, we have managed to receive over 650 laptops in this manner." },
 
     { id:"opportunity-economy", tag:"Recognition", author:"Hindustan Times Genesis", place:"How Sama began", av:"img/cov-dec-economy.jpg",
       images:["img/li-htgenesis.jpg","img/dec-economy-students.jpg"], cover:"img/cov-dec-economy.jpg", fit:true, note:"Photo: students learning on Sama laptops, from Sama’s Impact Report 2024-25.", stat:{ say:["Featured in","Hindustan Times Genesis"] },
@@ -1103,7 +1152,12 @@ $('#barIssue').textContent=`${ISSUE.quarter} Edition`;
 $('#heroTitle').innerHTML=ISSUE.hero.title;
 $('#heroLede').textContent=ISSUE.hero.lede;
 $('#sixtyTitle').textContent=ISSUE.sixtyTitle;$('.sixty').hidden=!ISSUE.sixty.length;
-$('#sixty').innerHTML=ISSUE.sixty.map(s=>`<li><span>${s}</span></li>`).join('');
+{const go='<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',G=$('#sixty'),S=ISSUE.sixty,N=ISSUE.sixtyNote,odd=(S.length-1)%2;
+G.innerHTML=`<div class="top">${ISSUE.sixtyTop.map(x=>`<div><span class="n">${esc(x.n)}</span><span class="u">${esc(x.u)}</span><span class="s">${esc(x.s)}</span></div>`).join('')}</div>`+S.map((x,i)=>`<button type="button" data-open="${x.open}" class="${i?'tile'+(i%2?'':' r')+(odd&&i===S.length-1?' w':''):'lead-n'}" aria-label="${esc(`${x.n} ${x.t}. ${x.s}${x.bar?` ${x.bar.n} ${x.bar.t}.`:''} Open story`)}">${i?'':'<span class="half">'}<span class="n">${esc(x.n)}</span><span class="t">${esc(x.t)}</span><span class="s">${esc(x.s)}</span>${i?'':'</span>'}${x.bar?`<span class="half"><span class="n">${esc(x.bar.n)}</span><span class="t">${esc(x.bar.t)}</span><span class="bar" style="--p:${(x.bar.part/x.bar.whole*100).toFixed(1)}%"><i></i></span></span>`:''}${i?'':go}</button>`).join('')+(N?`<button type="button" class="note" data-open="${N.open}"><span>${N.t}</span>${go}</button>`:'');
+$$('#sixty [data-open]').forEach(b=>b.onclick=()=>openPost(ISSUE.posts.findIndex(p=>p.id===b.dataset.open)));
+// the numbers count up once, when the section first comes into view
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){G.classList.add('wait');
+  const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();G.classList.remove('wait');$$('#sixty .n').forEach((b,i)=>countUp(b,[...ISSUE.sixtyTop,...S.flatMap(x=>x.bar?[x,x.bar]:[x])][i].n))},{threshold:.15});io.observe(G)}}
 
 /* ---- reading mode ---- */
 function setMode(deep){document.body.classList.toggle('is-deep',deep);$('#mSkim').setAttribute('aria-pressed',!deep);$('#mDeep').setAttribute('aria-pressed',deep);store.set('deep',deep)}
@@ -1241,7 +1295,7 @@ function openPost(i){cur=i;const p=ISSUE.posts[i],multi=p.images.length>1;
   $('#pvBars').innerHTML=multi?p.images.map((_,k)=>`<button type="button" data-k="${k}" aria-label="Show ${k+1} of ${p.images.length}"><i><b></b></i></button>`).join(''):'';
   $('#pvStat').hidden=!p.stat;$('#pvStat').innerHTML=p.stat?p.stat.say?sayTag(p.stat.say):`${figTag(p.stat.n)}<span>${esc(p.stat.l)}</span>`:'';
   $('#pvTag').textContent=p.tag;
-  $('#pvTitle').textContent=p.title;$('#pvText').innerHTML=p.letter||p.paras?p.text.split('\n\n').map(t=>t.startsWith('# ')?`<ol>${t.slice(2).split('\n# ').map(x=>x.split('|')).map(([a,b])=>`<li><span><b>${esc(a)}</b>${esc(b)}</span></li>`).join('')}</ol>`:t.startsWith('## ')?`<h4>${esc(t.slice(3))}</h4>`:`<p>${esc(t)}</p>`).join(''):esc(p.text);$('#pvText').classList.toggle('letter-text',!!(p.letter||p.paras));
+  $('#pvTitle').textContent=p.title;$('#pvText').innerHTML=p.letter||p.paras?p.text.split('\n\n').map(t=>t.startsWith('# ')?`<ol>${t.slice(2).split('\n# ').map(x=>x.split('|')).map(([a,b])=>`<li><span><b>${esc(a)}</b>${esc(b)}</span></li>`).join('')}</ol>`:t.startsWith('## ')?`<h4>${esc(t.slice(3))}</h4>`:`<p${t.startsWith('Note: ')?' class="fine"':''}>${esc(t)}</p>`).join(''):esc(p.text);$('#pvText').classList.toggle('letter-text',!!(p.letter||p.paras));
   $('#pvExtra').innerHTML=(p.facts?`<div class="facts">${p.facts.map(f=>`<span><b>${esc(f[0])}</b> ${esc(f[1])}</span>`).join('')}</div>`:'')
     +(p.custody?`<div class="custody"><span class="k">Laptop journey</span>${p.custody.map(esc).join(' <i>→</i> ')}</div>`:'')
     +(p.sample?'<span class="sample">Sample data</span>':'')
