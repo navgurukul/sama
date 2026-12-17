@@ -37,6 +37,16 @@ export const seoRoutes = {
     }
   },
 
+  samaNewsletter: {
+    title: "Sama in 2026: What a laptop made possible",
+    description:
+      "Our December 2026 newsletter: stories of the students, women entrepreneurs and partners putting refurbished laptops to work across India.",
+    canonical: `${BASE_URL}/sama-newsletter`,
+    ogType: "website",
+    ogImage: `${BASE_URL}/og-newsletter-2026.jpg`,
+    ogImageAlt: "Sama in 2026: What a laptop made possible. Sama Digital Foundation, a digital world within reach."
+  },
+
   about: {
     title: "About Sama | Tech & Digital Empowerment",
     description:

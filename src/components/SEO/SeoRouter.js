@@ -32,6 +32,7 @@ const routeMap = {
   "/communications": seoRoutes.communications,
   "/comms": seoRoutes.communications,
   "/contact": seoRoutes.contact,
+  "/sama-newsletter": seoRoutes.samaNewsletter,
   "/blog/beyond-connectivity": seoRoutes.blogBeyondConnectivity,
   "/blog/from-e-waste-to-new-beginnings": seoRoutes.blogEWaste,
   "/blog/rethinking-digital-inclusion": seoRoutes.blogRethinkingInclusion,

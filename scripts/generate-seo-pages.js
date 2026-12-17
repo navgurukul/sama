@@ -332,6 +332,39 @@ const routes = [
   }
 ];
 
+// The newsletter is a ready-made page (public/sama-newsletter/index.html), so it is not in `routes`,
+// which would overwrite it. Its link gets the normal app page with its own title, text and picture,
+// for WhatsApp, LinkedIn and search. scripts/amplify-rules.js serves it at /sama-newsletter.
+// For a new edition, change these and the same tags in public/sama-newsletter/index.html and seoConfig.js.
+const newsletter = {
+  path: "/sama-newsletter",
+  file: "/sama-newsletter/link.html",
+  title: "Sama in 2026: What a laptop made possible",
+  description:
+    "Our December 2026 newsletter: stories of the students, women entrepreneurs and partners putting refurbished laptops to work across India.",
+  image: `${BASE_URL}/og-newsletter-2026.jpg`,
+  imageAlt: "Sama in 2026: What a laptop made possible. Sama Digital Foundation, a digital world within reach.",
+};
+
+function newsletterPage(template) {
+  const url = `${BASE_URL}${newsletter.path}`;
+  const setContent = (html, attr, name, value) =>
+    html.replace(new RegExp(`(<meta\\s+${attr}="${name}"\\s+content=")[^"]*`, "i"), (_, start) => start + value);
+
+  let html = template
+    .replace(/<title>.*?<\/title>/i, `<title>${newsletter.title}</title>`)
+    .replace(/(<link\s+rel="canonical"\s+href=")[^"]*/i, (_, start) => start + url)
+    .replace(/<\/head>/i, `<meta property="og:url" content="${url}" /></head>`);
+  html = setContent(html, "name", "description", newsletter.description);
+  for (const [attr, prefix] of [["property", "og"], ["name", "twitter"]]) {
+    html = setContent(html, attr, `${prefix}:title`, newsletter.title);
+    html = setContent(html, attr, `${prefix}:description`, newsletter.description);
+    html = setContent(html, attr, `${prefix}:image`, newsletter.image);
+    html = setContent(html, attr, `${prefix}:image:alt`, newsletter.imageAlt);
+  }
+  return html;
+}
+
 // Retired or merged URLs. scripts/amplify-rules.js turns these into permanent
 // (301) redirects at the hosting layer; the pages written below are a fallback.
 const redirects = [
@@ -469,6 +502,11 @@ function generateSeoPages() {
     count++;
   }
 
+  // The newsletter's link page, next to the newsletter itself
+  const newsletterFile = path.join(BUILD_DIR, newsletter.file);
+  fs.mkdirSync(path.dirname(newsletterFile), { recursive: true });
+  fs.writeFileSync(newsletterFile, newsletterPage(template), "utf8");
+
   // 8. Fallback redirect pages for retired URLs (hosting answers them with a 301 first; see scripts/amplify-rules.js)
   for (const red of redirects) {
     const redFolder = path.join(BUILD_DIR, red.from.replace(/^\//, ""));
@@ -498,4 +536,4 @@ if (require.main === module) {
   generateSeoPages();
 }
 
-module.exports = { routes, redirects, BASE_URL };
+module.exports = { routes, redirects, newsletter, BASE_URL };
