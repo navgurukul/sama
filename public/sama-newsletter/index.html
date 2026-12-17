@@ -171,7 +171,6 @@ body.is-deep .card .bd .ex{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-
 .card .rx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:379px){.card .rx{gap:6px 9px;flex-wrap:wrap}.card .rx span{gap:4px;font-size:12px}.card .rx svg{width:15px;height:15px}}
 .card .rx .on{color:var(--rose)}.card .rx .on[data-k="insp"]{color:var(--moss)}.card .rx .on svg{fill:currentColor}
-.card .bd small{font-size:13px;line-height:1.4;color:var(--muted)}
 .card .bd .rd{margin-top:auto;padding-top:6px;font:700 13px var(--display);color:var(--sage-ink)}
 @media (hover:hover){.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(29,22,12,.14)}}
 @media (max-width:1099px){.chips button{padding-inline:14px}.chips{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:calc(var(--gut)*-1);padding-inline:var(--gut)}.chips::-webkit-scrollbar{display:none}}
@@ -1219,7 +1218,7 @@ function loadH(h){sh=h;const H=ISSUE.highlights[h];seen.add(H.id);store.set('see
 function show(n){const H=ISSUE.highlights[sh];
   if(n>=H.slides.length){if(sh<ISSUE.highlights.length-1){loadH(sh+1)}else closeStory();return}
   if(n<0){if(sh>0){loadH(sh-1);show(ISSUE.highlights[sh].slides.length-1)}else show(0);return}
-  ss=n;sp=0;$('#svSub').textContent=H.slides[n].k===H.label?'':H.slides[n].k;$$('.sv-slide').forEach((e,k)=>e.classList.toggle('on',k===n));$$('#svBars b').forEach((e,k)=>e.style.width=k<n?'100%':'0');
+  ss=n;sp=0;$('#svSub').textContent=H.slides[n].k===H.label||H.slides[n].k.includes(' × ')?'':H.slides[n].k;$$('.sv-slide').forEach((e,k)=>e.classList.toggle('on',k===n));$$('#svBars b').forEach((e,k)=>e.style.width=k<n?'100%':'0');
   $$('#svSlides video').forEach(v=>v.pause());const v=filmOn();$('#svMute').hidden=!v||!!H.slides[n].silent;$('#svMore').hidden=!H.slides[n].open;$('#svBox').classList.toggle('has-more',!!H.slides[n].open);
   if(v){v.currentTime=0;v.muted=svMuted;runFilm(v)}}
 /* a film slide runs for as long as the film does; the bar, pause and hold all follow the film */
@@ -1282,7 +1281,7 @@ const sayTag=w=>`<b class="say">${esc(w[0])} <em>${esc(w[1])}</em></b>`;
 // one section per part of the edition, one under the other. the first story of a section is wide whenever that fills its rows: l2 in two columns, l3/l3x in three
 const wide=(k,n)=>k?'':(n%2?' l2':'')+(n%3===2?' l3':n%3===1?' l3x':'');
 const cardTag=(p,k,a)=>`<button type="button" class="card${wide(k,a.length)}" id="${p.id}" data-i="${ISSUE.posts.indexOf(p)}" data-tag="${esc(p.tag)}" aria-label="Open story: ${esc(p.title)}"><span data-t="${esc(p.tag)}" class="ph${p.draw||!/\.svg$/.test(p.cover||'')?'':' art'}"${p.bg?` style="background:${p.bg}"`:''}>${p.cover||p.images[0]?coverTag(p):DRAW[p.draw]||LAPTOP}${p.images.some(isVid)?`<i class="ic">${PLAY}</i>`:''}${p.stat?p.stat.say?`<span class="num">${sayTag(p.stat.say)}</span>`:`<span class="num">${figTag(p.stat.n)}<small>${esc(p.stat.l)}</small></span>`:''}</span>
-  <span class="bd">${RX}<b>${esc(p.title)}</b><span class="ex">${esc(p.letter?p.text.split('\n\n')[1]:p.soon?p.text.split('\n\n')[0]:p.paras?p.text.split('\n\n')[0].replace(/ At the grand finale[^.]*:$/,''):p.text)}</span><small>${esc(p.author)}</small><span class="rd">${p.letter?'Read the full note':'Read story'}&nbsp;→</span></span></button>`;
+  <span class="bd">${RX}<b>${esc(p.title)}</b><span class="ex">${esc(p.letter?p.text.split('\n\n')[1]:p.soon?p.text.split('\n\n')[0]:p.paras?p.text.split('\n\n')[0].replace(/ At the grand finale[^.]*:$/,''):p.text)}</span><span class="rd">${p.letter?'Read the full note':'Read story'}&nbsp;→</span></span></button>`;
 $('#posts').innerHTML=tags.map((t,i)=>`<section class="vs" data-vs="${esc(t)}" aria-labelledby="vs${i}"><h3 id="vs${i}" tabindex="-1">${esc(t)}</h3><div class="cards">${feed.filter(p=>p.tag===t).map(cardTag).join('')}</div></section>`).join('')
   // the banner under the stories invites the reader in
   +`<a class="card turn" aria-label="Be in the next edition’s story. Opens the donate page" href="${ISSUE.turn[1]}" target="_blank" rel="noopener" data-tag=""><span class="tp"><img src="img/school-handover.jpg" alt="" loading="lazy"></span>
