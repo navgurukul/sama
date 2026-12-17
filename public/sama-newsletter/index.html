@@ -1408,7 +1408,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!
 const onBack=()=>{if(!host.location.pathname.startsWith(ROOT))return;if(pv.open)pv.close();if(!$('#sv').hidden)closeStory();if(slugNow()!==page)showPage(slugNow())};
 host.addEventListener('popstate',onBack);addEventListener('pagehide',e=>{if(!e.persisted)host.removeEventListener('popstate',onBack)});
 /* ---- feedback: both buttons open the reader's email app with the message started, so the address is not shown on the page ---- */
-const MAIL={reply:['Feedback on Sama Monthly, '+ISSUE.quarter,'Hello Sama team,\n\nI would like to read more about: '],stop:['Unsubscribe from Sama Monthly','Hello Sama team,\n\nPlease remove my email address from the Sama Monthly list.\n\nThank you.']};
+const MAIL={reply:['Sama '+ISSUE.quarter+' Edition: Feedback','Hello Sama team,\n\nI would like to read more about: '],stop:['Sama '+ISSUE.quarter+' Edition: Unsubscribe','Hello Sama team,\n\nPlease remove my email address from the Sama Monthly list.\n\nThank you.']};
 $$('[data-mail]').forEach(b=>b.onclick=()=>{const [s,t]=MAIL[b.dataset.mail];location.href='mailto:support@thesama.in?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(t)});
 /* ---- footer ---- */
 $('#footLine').textContent=ISSUE.footer.line;$('#footAbout').textContent=ISSUE.footer.about;
