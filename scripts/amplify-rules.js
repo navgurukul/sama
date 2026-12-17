@@ -17,7 +17,7 @@
  * adding a page there and update the console if the output changed.
  */
 
-const { routes, redirects, BASE_URL } = require("./generate-seo-pages");
+const { routes, redirects, newsletter, BASE_URL } = require("./generate-seo-pages");
 
 // Paths with these extensions are real files and must never fall back to index.html.
 const FILE_EXTENSIONS = "css|gif|ico|jpg|jpeg|js|png|txt|svg|woff|woff2|ttf|map|json|webp|xml|pdf|mp4|html";
@@ -50,24 +50,13 @@ const rules = [
     status: "301",
     condition: null,
   })),
-  {
-    source: "/sama-newsletter/index.html",
-    target: "/sama-newsletter",
-    status: "301",
-    condition: null,
-  },
-  {
-    source: "/sama-newsletter",
-    target: "/sama-newsletter/index.html",
+  // The newsletter's own link page. It opens /sama-newsletter/index.html inside it, so that file must not redirect.
+  ...variants(newsletter.path).map((source) => ({
+    source,
+    target: newsletter.file,
     status: "200",
     condition: null,
-  },
-  {
-    source: "/sama-newsletter/",
-    target: "/sama-newsletter/index.html",
-    status: "200",
-    condition: null,
-  },
+  })),
   {
     source: `</^[^.]+$|\\.(?!(${FILE_EXTENSIONS})$)([^.]+$)/>`,
     target: "/index.html",
