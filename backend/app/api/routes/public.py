@@ -950,17 +950,26 @@ def get_donor_laptops(
     orgName: Optional[str] = None,
     startDate: Optional[str] = None,
     endDate: Optional[str] = None,
+    recentHours: Optional[int] = None,
+    updatedBy: Optional[str] = None,
+    allocatedTo: Optional[str] = None,
 ):
     """Public read-only drilldown rows for CSR Dashboard pipeline stages."""
     try:
         with get_conn() as conn:
             with conn.cursor() as cur:
-                if metric == "pickupRequests":
+                if metric in ("pickupRequests", "pickuprequest"):
                     pickup_where = ["UPPER(COALESCE(status, '')) IN ('PENDING', 'PICKUP REQUESTED')"]
                     pickup_params: List[Any] = []
                     if orgName:
                         pickup_where.append("LOWER(TRIM(donor_company)) = LOWER(TRIM(%s))")
                         pickup_params.append(orgName)
+                    if allocatedTo:
+                        pickup_where.append("LOWER(TRIM(COALESCE(donor_company, ''))) = LOWER(TRIM(%s))")
+                        pickup_params.append(allocatedTo)
+                    if recentHours and recentHours > 0:
+                        pickup_where.append("current_date_time >= NOW() - (%s * INTERVAL '1 hour')")
+                        pickup_params.append(recentHours)
                     if startDate and endDate:
                         pickup_where.append("current_date_time::date BETWEEN %s::date AND %s::date")
                         pickup_params.extend([startDate, endDate])
@@ -992,12 +1001,20 @@ def get_donor_laptops(
 
                 status_map = {
                     "inTransit": ("IN_TRANSIT",),
+                    "intransit": ("IN_TRANSIT",),
                     "received": ("LAPTOP_RECEIVED",),
+                    "laptopreceived": ("LAPTOP_RECEIVED",),
                     "onlyLaptopReceived": ("LAPTOP_RECEIVED",),
                     "refurbishmentStarted": ("REFURBISHMENT_TESTING", "REFURBISHMENT_STARTED"),
+                    "refurbishmentstarted": ("REFURBISHMENT_TESTING", "REFURBISHMENT_STARTED"),
                     "notWorking": ("NOT_WORKING",),
+                    "notworking": ("NOT_WORKING",),
                     "qcCheck": ("QC_CHECK",),
+                    "qccheck": ("QC_CHECK",),
+                    "laptopRefurbished": ("LAPTOP_REFURBISHED", "QC_CHECK"),
+                    "laptoprefurbished": ("LAPTOP_REFURBISHED", "QC_CHECK"),
                     "toBeDispatch": ("TO_BE_DISPATCH", "READY"),
+                    "tobedispatch": ("TO_BE_DISPATCH", "READY"),
                     "allocated": ("ALLOCATED", "LAPTOP_REFURBISHED", "TO_BE_DISPATCH"),
                     "refurbished": ("QC_CHECK", "ALLOCATED", "LAPTOP_REFURBISHED", "TO_BE_DISPATCH"),
                     "distributed": ("DISTRIBUTED", "DISTRIBUTION", "POST_DEPLOYMENT_15D", "MONTHLY_MONITORING"),
@@ -1029,6 +1046,18 @@ def get_donor_laptops(
                     where_parts.append("LOWER(TRIM(COALESCE(d.donor_company, ll.donor_company_name))) = LOWER(TRIM(%s))")
                     params.append(orgName)
 
+                if recentHours and recentHours > 0:
+                    where_parts.append("ll.last_updated_on >= NOW() - (%s * INTERVAL '1 hour')")
+                    params.append(recentHours)
+
+                if updatedBy and updatedBy.strip().lower() != "system":
+                    where_parts.append("LOWER(TRIM(COALESCE(ll.last_updated_by, ''))) = LOWER(TRIM(%s))")
+                    params.append(updatedBy)
+
+                if allocatedTo:
+                    where_parts.append("LOWER(TRIM(COALESCE(ll.allocated_to, ''))) = LOWER(TRIM(%s))")
+                    params.append(allocatedTo)
+
                 if startDate and endDate:
                     where_parts.append("ll.last_updated_on::date BETWEEN %s::date AND %s::date")
                     params.extend([startDate, endDate])
@@ -1047,7 +1076,9 @@ def get_donor_laptops(
                         COALESCE(ll.status, '') AS "Status",
                         COALESCE(ll.working, '') AS "Working",
                         COALESCE(d.donor_company, ll.donor_company_name, '') AS "Donor Company Name",
-                        COALESCE(ll.allocated_to, '') AS "Allocated To"
+                        COALESCE(ll.allocated_to, '') AS "Allocated To",
+                        COALESCE(ll.last_updated_by, '') AS "Last Updated By",
+                        ll.last_updated_on AS "Last Updated On"
                     FROM {DB_SCHEMA}.laptop_labeling ll
                     LEFT JOIN {DB_SCHEMA}.{DONOR_TABLE} d ON d.donor_id = ll.donor_id
                     WHERE {' AND '.join(where_parts)}

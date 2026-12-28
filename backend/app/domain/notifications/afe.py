@@ -12,7 +12,7 @@ from ...integrations.email import _send_email_common
 def send_afe_approval_email(ngo_name: str, ngo_email: str, qty_requested: Any):
     ops_email = os.environ.get("SAMA_OPS_EMAIL", "ops@thesama.in")
     afe_email = os.environ.get("AMAZON_AFE_EMAIL", "afe-team@amazon.com")
-    subject = f"AFE Laptop Request Approved – {ngo_name}"
+    subject = "Your laptop request has been approved."
     html_part = f"""
         <p>Dear {ngo_name} Team,</p>
         <p>We are pleased to inform you that your request for <strong>{qty_requested} laptops</strong> has been approved. The request has now been handed over to the Sama Operations team for further processing. We will begin the refurbishment process and share the tentative completion and dispatch timeline with you within 8–10 business days.</p>
