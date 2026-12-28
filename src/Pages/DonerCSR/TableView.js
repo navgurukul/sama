@@ -78,6 +78,7 @@ const TableView = ({
   const authData = JSON.parse(localStorage.getItem("_AuthSama_")) || [];
   const userRoleRaw = authData[0]?.role || "";
   const userRole = userRoleRaw.includes("admin") ? "admin" : (userRoleRaw.includes("doner") ? "doner" : userRoleRaw);
+  const isSchoolUser = String(userRole || "").trim().toLowerCase() === "school";
   const donorOrgName = authData[0]?.Doner;
 
   const isStandalone = !metricType && !onBack;
@@ -1593,7 +1594,7 @@ const TableView = ({
                 <option value="windows">Windows</option>
               </TextField>
             )}
-            {currentExportCount > 0 && (
+            {currentExportCount > 0 && !isSchoolUser && (
               <Button
                 variant="contained"
                 startIcon={<Download size={16} />}
@@ -1707,46 +1708,48 @@ const TableView = ({
               ))}
             </TextField>
 
-            <Button
-              variant="contained"
-              onClick={() => {
-                if (learningTab === 1) {
-                  const headers = [
-                    'School Name', 'NGO Name', 'Partner Name', 'State & District',
-                    'Devices', 'Students', 'Total Sessions', 'Completed',
-                    'Avg Video Completion %', 'Avg Quiz Accuracy %'
-                  ];
-                  const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-                  const csvRows = [
-                    headers.join(','),
-                    ...schoolWiseSummary.map(r => [
-                      r.schoolName, r.ngoName, r.partnerName, r.stateDistrict,
-                      r.deviceCount, r.studentCount, r.totalSessions, r.completedSessions,
-                      `${r.avgVideoCompletion}%`, `${r.avgQuizAccuracy}%`
-                    ].map(escapeCsv).join(','))
-                  ];
-                  const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-                  const link = document.createElement('a');
-                  link.href = URL.createObjectURL(blob);
-                  link.download = 'school_wise_learning_analytics.csv';
-                  link.click();
-                  URL.revokeObjectURL(link.href);
-                  return;
-                }
-                let url = 'https://rms-api.thesama.in/api/afe/export-csv';
-                const params = [];
-                if (learningStartDate) params.push(`startDate=${learningStartDate}`);
-                if (learningEndDate) params.push(`endDate=${learningEndDate}`);
-                if (selectedNgoFilter) params.push(`ngoId=${encodeURIComponent(selectedNgoFilter)}`);
-                if (selectedSchoolFilter) params.push(`schoolName=${encodeURIComponent(selectedSchoolFilter)}`);
-                if (params.length > 0) url += `?${params.join('&')}`;
-                window.open(url, '_blank');
-              }}
-              size="medium"
-              sx={{ textTransform: 'none' }}
-            >
-              {learningTab === 1 ? 'Download School CSV' : 'Download CSV'}
-            </Button>
+            {!isSchoolUser && (
+              <Button
+                variant="contained"
+                onClick={() => {
+                  if (learningTab === 1) {
+                    const headers = [
+                      'School Name', 'NGO Name', 'Partner Name', 'State & District',
+                      'Devices', 'Students', 'Total Sessions', 'Completed',
+                      'Avg Video Completion %', 'Avg Quiz Accuracy %'
+                    ];
+                    const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                    const csvRows = [
+                      headers.join(','),
+                      ...schoolWiseSummary.map(r => [
+                        r.schoolName, r.ngoName, r.partnerName, r.stateDistrict,
+                        r.deviceCount, r.studentCount, r.totalSessions, r.completedSessions,
+                        `${r.avgVideoCompletion}%`, `${r.avgQuizAccuracy}%`
+                      ].map(escapeCsv).join(','))
+                    ];
+                    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(blob);
+                    link.download = 'school_wise_learning_analytics.csv';
+                    link.click();
+                    URL.revokeObjectURL(link.href);
+                    return;
+                  }
+                  let url = 'https://rms-api.thesama.in/api/afe/export-csv';
+                  const params = [];
+                  if (learningStartDate) params.push(`startDate=${learningStartDate}`);
+                  if (learningEndDate) params.push(`endDate=${learningEndDate}`);
+                  if (selectedNgoFilter) params.push(`ngoId=${encodeURIComponent(selectedNgoFilter)}`);
+                  if (selectedSchoolFilter) params.push(`schoolName=${encodeURIComponent(selectedSchoolFilter)}`);
+                  if (params.length > 0) url += `?${params.join('&')}`;
+                  window.open(url, '_blank');
+                }}
+                size="medium"
+                sx={{ textTransform: 'none' }}
+              >
+                {learningTab === 1 ? 'Download School CSV' : 'Download CSV'}
+              </Button>
+            )}
           </Box>
         )}
       </Box>
