@@ -101,7 +101,7 @@ const TableView = ({
         : resolveApiUrl(undefined, "api/public/donor-laptops");
 
       const q = new URLSearchParams({
-        metric: metricType || "totalLaptops",
+        metric: activity.status === "Pickup Request" ? "pickupRequests" : (metricType || "totalLaptops"),
         recentHours: "24",
       });
       if (donorName) q.set("orgName", donorName);
