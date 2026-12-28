@@ -122,8 +122,20 @@ const TableView = ({
 
       switch (activity.status) {
         case "Pickup Request":
+          if (activity.id) {
+            const targetId = String(activity.id).trim().toLowerCase();
+            const byId = data.filter(
+              (pickup) => String(pickup["Pickup ID"] || "").trim().toLowerCase() === targetId
+            );
+            if (byId.length > 0) {
+              filteredData = byId;
+              break;
+            }
+          }
           filteredData = data.filter(pickup => {
-            const matches = pickup["Donor Company"]?.trim() === activity.allocatedTo;
+            const matches =
+              String(pickup["Donor Company"] || "").trim().toLowerCase() ===
+              String(activity.allocatedTo || "").trim().toLowerCase();
             return matches;
           });
           break;
@@ -1067,6 +1079,7 @@ const TableView = ({
         );
 
       case "pickupRequests":
+      case "pickuprequest":
         return (
           <>
             <TableCell sx={{ fontWeight: "bold" }}>Pickup ID</TableCell>
@@ -1084,10 +1097,15 @@ const TableView = ({
       case "refurbished":
       case "successfullyRefurbished":
       case "notWorking":
+      case "notworking":
       case "inTransit":
+      case "intransit":
       case "received":
+      case "laptopreceived":
       case "refurbishmentStarted":
+      case "refurbishmentstarted":
       case "qcCheck":
+      case "qccheck":
       case "toBeDispatch":
       case "allocated":
       case "distributed":
@@ -1385,6 +1403,7 @@ const TableView = ({
         }
 
       case "pickupRequests":
+      case "pickuprequest":
         return currentData.map((row, index) => (
           <TableRow key={row["Pickup ID"] || index} hover>
             <TableCell>{row["Pickup ID"] || "N/A"}</TableCell>
@@ -1409,10 +1428,15 @@ const TableView = ({
       case "refurbished":
       case "successfullyRefurbished":
       case "notWorking":
+      case "notworking":
       case "inTransit":
+      case "intransit":
       case "received":
+      case "laptopreceived":
       case "refurbishmentStarted":
+      case "refurbishmentstarted":
       case "qcCheck":
+      case "qccheck":
       case "toBeDispatch":
       case "allocated":
       case "distributed":
@@ -1524,7 +1548,7 @@ const TableView = ({
   const handleExportCurrentTableCsv = () => {
     const filename = toCsvFilename(getTableTitle(), displayMetricType || "export");
 
-    if (displayMetricType === "pickupRequests") {
+    if (displayMetricType === "pickupRequests" || displayMetricType === "pickuprequest") {
       downloadCsv(
         filename,
         ["Pickup ID", "Donor Company", "POC Name", "Contact", "Laptops", "Location", "Pickup By", "Status"],
