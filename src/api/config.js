@@ -29,7 +29,7 @@ export const resolveApiUrl = (envUrl, endpoint) => {
     if (/^\d+\.\d+\.\d+\.\d+$/.test(hostname)) {
       return `${window.location.protocol}//${hostname}:8000/${path}`;
     }
-    return `https://backend.thesama.in/${path}`;
+    return `https://sama-api.thesama.in/${path}`;
   }
   return `http://localhost:8000/${path}`;
 };
