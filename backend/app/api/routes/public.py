@@ -586,7 +586,9 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                 refurbished_count = cur.fetchone()["count"]
 
                 cur.execute(f"""
-                    SELECT ll.status, COUNT(*) 
+                    SELECT ll.status,
+                           COUNT(*) AS cnt,
+                           COUNT(*) FILTER (WHERE COALESCE(ll.manufacturer_model, '') ~* '(mac|apple)') AS mac_cnt
                     FROM {DB_SCHEMA}.laptop_labeling ll
                     LEFT JOIN {DB_SCHEMA}.{DONOR_TABLE} d ON d.donor_id = ll.donor_id
                     WHERE (ll.is_deleted_from_sheet = FALSE OR ll.is_deleted_from_sheet IS NULL)
@@ -595,10 +597,33 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
                 """, params + date_params)
                 
                 pipeline = {}
+                pipeline_mac = {}
                 for row in cur.fetchall():
                     status = row["status"]
                     if status:
-                        pipeline[status] = row["count"]
+                        pipeline[status] = row["cnt"]
+                        pipeline_mac[status] = row["mac_cnt"]
+
+                def _os_pair(statuses):
+                    total_v = sum(pipeline.get(s, 0) for s in statuses)
+                    mac_v = sum(pipeline_mac.get(s, 0) for s in statuses)
+                    return {"mac": mac_v, "windows": max(0, total_v - mac_v)}
+
+                total_mac_all = sum(pipeline_mac.values())
+                pipeline_os = {
+                    "totalLaptops": {"mac": total_mac_all, "windows": max(0, total_laptops - total_mac_all)},
+                    "refurbishedCount": _os_pair((
+                        "LAPTOP_REFURBISHED", "QC_CHECK", "TO_BE_DISPATCH", "ALLOCATED",
+                        "DISTRIBUTED", "DISTRIBUTION", "POST_DEPLOYMENT_15D", "MONTHLY_MONITORING",
+                    )),
+                    "inTransit": _os_pair(("IN_TRANSIT",)),
+                    "received": _os_pair(("LAPTOP_RECEIVED",)),
+                    "refurbishmentStarted": _os_pair(("REFURBISHMENT_TESTING", "REFURBISHMENT_STARTED")),
+                    "notWorking": _os_pair(("NOT_WORKING",)),
+                    "qcCheck": _os_pair(("QC_CHECK",)),
+                    "allocated": _os_pair(("ALLOCATED", "LAPTOP_REFURBISHED", "TO_BE_DISPATCH")),
+                    "distributed": _os_pair(("DISTRIBUTED", "DISTRIBUTION", "POST_DEPLOYMENT_15D", "MONTHLY_MONITORING")),
+                }
 
                 distributed_total = (
                     pipeline.get("DISTRIBUTED", 0)
@@ -910,10 +935,127 @@ def get_donor_stats(orgName: Optional[str] = None, startDate: Optional[str] = No
             "femalesReached": females_reached,
             "schoolsReached": schools_reached,
             "pipeline": pipeline_ui,
+            "pipelineOs": pipeline_os,
             "ngoPartners": ngo_partners,
             "recentActivities": recent_activities_list,
             "uniqueOrganizations": unique_orgs
         }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/api/public/donor-laptops")
+def get_donor_laptops(
+    metric: str = "totalLaptops",
+    orgName: Optional[str] = None,
+    startDate: Optional[str] = None,
+    endDate: Optional[str] = None,
+):
+    """Public read-only drilldown rows for CSR Dashboard pipeline stages."""
+    try:
+        with get_conn() as conn:
+            with conn.cursor() as cur:
+                if metric == "pickupRequests":
+                    pickup_where = ["UPPER(COALESCE(status, '')) IN ('PENDING', 'PICKUP REQUESTED')"]
+                    pickup_params: List[Any] = []
+                    if orgName:
+                        pickup_where.append("LOWER(TRIM(donor_company)) = LOWER(TRIM(%s))")
+                        pickup_params.append(orgName)
+                    if startDate and endDate:
+                        pickup_where.append("current_date_time::date BETWEEN %s::date AND %s::date")
+                        pickup_params.extend([startDate, endDate])
+                    elif startDate:
+                        pickup_where.append("current_date_time::date >= %s::date")
+                        pickup_params.append(startDate)
+                    elif endDate:
+                        pickup_where.append("current_date_time::date <= %s::date")
+                        pickup_params.append(endDate)
+
+                    cur.execute(
+                        f"""
+                        SELECT
+                            pickup_id AS "Pickup ID",
+                            COALESCE(donor_company, '') AS "Donor Company",
+                            COALESCE(poc_name, '') AS "POC Name",
+                            COALESCE(poc_contact, '') AS "POC Contact",
+                            COALESCE(number_of_laptops, 0) AS "Number of Laptops",
+                            COALESCE(pickup_location, '') AS "Pickup Location",
+                            COALESCE(pickup_by, '') AS "Pickup By",
+                            COALESCE(status, 'Pending') AS "Status"
+                        FROM {DB_SCHEMA}.pickup
+                        WHERE {' AND '.join(pickup_where)}
+                        ORDER BY current_date_time DESC NULLS LAST
+                        """,
+                        pickup_params,
+                    )
+                    return cur.fetchall()
+
+                status_map = {
+                    "inTransit": ("IN_TRANSIT",),
+                    "received": ("LAPTOP_RECEIVED",),
+                    "onlyLaptopReceived": ("LAPTOP_RECEIVED",),
+                    "refurbishmentStarted": ("REFURBISHMENT_TESTING", "REFURBISHMENT_STARTED"),
+                    "notWorking": ("NOT_WORKING",),
+                    "qcCheck": ("QC_CHECK",),
+                    "toBeDispatch": ("TO_BE_DISPATCH", "READY"),
+                    "allocated": ("ALLOCATED", "LAPTOP_REFURBISHED", "TO_BE_DISPATCH"),
+                    "refurbished": ("QC_CHECK", "ALLOCATED", "LAPTOP_REFURBISHED", "TO_BE_DISPATCH"),
+                    "distributed": ("DISTRIBUTED", "DISTRIBUTION", "POST_DEPLOYMENT_15D", "MONTHLY_MONITORING"),
+                    "activeUsage": ("DISTRIBUTED", "DISTRIBUTION", "POST_DEPLOYMENT_15D", "MONTHLY_MONITORING"),
+                    "successfullyRefurbished": (
+                        "LAPTOP_REFURBISHED", "QC_CHECK", "TO_BE_DISPATCH", "ALLOCATED",
+                        "DISTRIBUTED", "DISTRIBUTION", "POST_DEPLOYMENT_15D", "MONTHLY_MONITORING",
+                    ),
+                    "totalProcessed": (
+                        "LAPTOP_REFURBISHED", "QC_CHECK", "TO_BE_DISPATCH", "ALLOCATED",
+                        "DISTRIBUTED", "DISTRIBUTION", "POST_DEPLOYMENT_15D", "MONTHLY_MONITORING",
+                    ),
+                    "successRate": (
+                        "LAPTOP_REFURBISHED", "QC_CHECK", "TO_BE_DISPATCH", "ALLOCATED",
+                        "DISTRIBUTED", "DISTRIBUTION", "POST_DEPLOYMENT_15D", "MONTHLY_MONITORING",
+                    ),
+                }
+
+                where_parts = ["(ll.is_deleted_from_sheet = FALSE OR ll.is_deleted_from_sheet IS NULL)"]
+                params: List[Any] = []
+
+                if metric in status_map:
+                    statuses = status_map[metric]
+                    placeholders = ", ".join(["%s"] * len(statuses))
+                    where_parts.append(f"ll.status IN ({placeholders})")
+                    params.extend(statuses)
+
+                if orgName:
+                    where_parts.append("LOWER(TRIM(COALESCE(d.donor_company, ll.donor_company_name))) = LOWER(TRIM(%s))")
+                    params.append(orgName)
+
+                if startDate and endDate:
+                    where_parts.append("ll.last_updated_on::date BETWEEN %s::date AND %s::date")
+                    params.extend([startDate, endDate])
+                elif startDate:
+                    where_parts.append("ll.last_updated_on::date >= %s::date")
+                    params.append(startDate)
+                elif endDate:
+                    where_parts.append("ll.last_updated_on::date <= %s::date")
+                    params.append(endDate)
+
+                cur.execute(
+                    f"""
+                    SELECT
+                        ll.id AS "ID",
+                        COALESCE(ll.manufacturer_model, '') AS "Manufacturer Model",
+                        COALESCE(ll.status, '') AS "Status",
+                        COALESCE(ll.working, '') AS "Working",
+                        COALESCE(d.donor_company, ll.donor_company_name, '') AS "Donor Company Name",
+                        COALESCE(ll.allocated_to, '') AS "Allocated To"
+                    FROM {DB_SCHEMA}.laptop_labeling ll
+                    LEFT JOIN {DB_SCHEMA}.{DONOR_TABLE} d ON d.donor_id = ll.donor_id
+                    WHERE {' AND '.join(where_parts)}
+                    ORDER BY ll.last_updated_on DESC NULLS LAST, ll.id
+                    """,
+                    params,
+                )
+                return cur.fetchall()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

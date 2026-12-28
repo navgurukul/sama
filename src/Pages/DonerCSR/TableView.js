@@ -19,8 +19,10 @@ import {
   TextField,
   Grid,
 } from '@mui/material';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Download } from 'lucide-react';
 import DateFilterInput from './DateFilterInput';
+import { downloadCsv, toCsvFilename } from './csvExport';
+import { resolveApiUrl } from '../../api/config';
 import {
   ResponsiveContainer,
   PieChart,
@@ -62,6 +64,10 @@ const TableView = ({
   const [selectedStateFilter, setSelectedStateFilter] = useState('');
   const [selectedPartnerFilter, setSelectedPartnerFilter] = useState('');
   const [selectedSchoolFilter, setSelectedSchoolFilter] = useState('');
+  const [deviceTypeFilter, setDeviceTypeFilter] = useState(() => {
+    const dt = (new URLSearchParams(location.search).get('deviceType') || '').toLowerCase();
+    return dt === 'mac' || dt === 'windows' ? dt : '';
+  });
   const [learningTab, setLearningTab] = useState(0);
   const [, setTotalLearningRecords] = useState(0);
   const [fullLearningData, setFullLearningData] = useState([]);
@@ -459,121 +465,28 @@ const TableView = ({
           if (selectedNgoFilter) apiUrl += `&ngoId=${encodeURIComponent(selectedNgoFilter)}`;
           break;
         case "totalLaptops":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          break;
         case "refurbished":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return (
-              s === "laptop refurbished" ||
-              s === "qc check" ||
-              s === "to be dispatch" ||
-              s === "allocated"
-            );
-          });
-          break;
         case "successfullyRefurbished":
         case "totalProcessed":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "laptop refurbished" || s === "qc check" ||
-              s === "to be dispatch" || s === "ready" ||
-              s === "allocated" ||
-              s === "distributed" || s === "distribution" || s === "post deployment 15d" || s === "monthly monitoring";
-          });
-          break;
         case "pickupRequests":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=pickupget`;
-          filterFunction = (data) => data.filter(item => {
-            const s = (item.Status || "").trim().toLowerCase();
-            return s === "pending" || s === "pickup requested";
-          });
-          break;
         case "inTransit":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "in transit";
-          });
-          break;
         case "received":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "laptop received";
-          });
-          break;
         case "onlyLaptopReceived":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "laptop received";
-          });
-          break;
         case "refurbishmentStarted":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "refurbishment started" || s === "refurbishment testing";
-          });
-          break;
         case "notWorking":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "not working";
-          });
-          break;
         case "toBeDispatch":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "to be dispatch" || s === "ready";
-          });
-          break;
         case "qcCheck":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "qc check";
-          });
-          break;
         case "allocated":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "allocated" || s === "laptop refurbished" || s === "to be dispatch";
-          });
-          break;
         case "distributed":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "distributed" || s === "distribution" || s === "post deployment 15d" || s === "monthly monitoring";
-          });
-          break;
         case "activeUsage":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "distributed" || s === "distribution" || s === "post deployment 15d" || s === "monthly monitoring";
-          });
+        case "successRate": {
+          const publicBase = resolveApiUrl(process.env.REACT_APP_API_BASE_URL, "api/public/donor-laptops");
+          const q = new URLSearchParams({ metric });
+          if (donorName) q.set("orgName", donorName);
+          apiUrl = `${publicBase}?${q.toString()}`;
+          filterFunction = null;
           break;
-          
-      case "successRate":
-          apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-          filterFunction = (data) => data.filter(laptop => {
-            const s = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            return s === "laptop refurbished" || s === "qc check" ||
-              s === "to be dispatch" || s === "ready" ||
-              s === "allocated" ||
-              s === "distributed" || s === "distribution" || s === "post deployment 15d" || s === "monthly monitoring";
-          });
-          break;
-
-
+        }
         case "ngoPartners":
           apiUrl = `${process.env.REACT_APP_NgoInformationApi}?type=registration`;
           break;
@@ -592,29 +505,40 @@ const TableView = ({
         ]);
         data = await laptopRes.json();
         const laptopRows = Array.isArray(data) ? data : (data?.data || []);
+        let rmsOverview = null;
         if (rmsRes && rmsRes.ok) {
-          try {
-            const rmsOverview = await rmsRes.json();
-            if (Array.isArray(rmsOverview?.clusters)) {
-              const activeSerials = new Set();
-              rmsOverview.clusters.forEach((cluster) => {
-                (cluster.devices || []).forEach((dev) => {
-                  const isRecentlyActive =
-                    dev.activity_status === "active" ||
-                    (typeof dev.days_since_last_sync === "number" && dev.days_since_last_sync <= 7);
-                  if (isRecentlyActive && dev.serial_number) {
-                    activeSerials.add(String(dev.serial_number).trim().toUpperCase());
-                  }
-                });
-              });
-              data = laptopRows.filter((laptop) =>
-                activeSerials.has(String(laptop.ID || "").trim().toUpperCase())
-              );
-              filterFunction = null;
-            }
-          } catch (rmsErr) {
-            console.warn("RMS overview parse warning in TableView:", rmsErr);
+          rmsOverview = await rmsRes.json().catch(() => null);
+          if (rmsOverview) {
+            try {
+              localStorage.setItem("_SamaRmsOverview_", JSON.stringify(rmsOverview));
+            } catch (_) {}
           }
+        }
+        if (!rmsOverview) {
+          try {
+            const cachedRms = localStorage.getItem("_SamaRmsOverview_");
+            if (cachedRms) rmsOverview = JSON.parse(cachedRms);
+          } catch (_) {}
+        }
+        if (rmsOverview && Array.isArray(rmsOverview.clusters)) {
+          const activeSerials = new Set();
+          rmsOverview.clusters.forEach((cluster) => {
+            (cluster.devices || []).forEach((dev) => {
+              const isRecentlyActive =
+                dev.activity_status === "active" ||
+                (typeof dev.days_since_last_sync === "number" && dev.days_since_last_sync <= 7);
+              if (isRecentlyActive && dev.serial_number) {
+                activeSerials.add(String(dev.serial_number).trim().toUpperCase());
+              }
+            });
+          });
+          data = laptopRows.filter((laptop) =>
+            activeSerials.has(String(laptop.ID || "").trim().toUpperCase())
+          );
+          filterFunction = null;
+        } else {
+          data = [];
+          filterFunction = null;
         }
       } else {
         const res = await fetch(apiUrl);
@@ -1312,10 +1236,30 @@ const TableView = ({
     }
   };
 
+  const isMacModel = (model) => /(mac|apple)/i.test(String(model || ""));
+  const isLaptopStageMetric = [
+    "totalLaptops", "refurbished", "successfullyRefurbished", "totalProcessed",
+    "notWorking", "inTransit", "received", "onlyLaptopReceived",
+    "refurbishmentStarted", "qcCheck", "toBeDispatch", "allocated",
+    "distributed", "activeUsage", "successRate"
+  ].includes(displayMetricType);
+
+  const stageMacCount = isLaptopStageMetric
+    ? safeDisplayData.filter((l) => isMacModel(l["Manufacturer Model"] || l.ManufacturerModel)).length
+    : 0;
+  const stageWindowsCount = isLaptopStageMetric ? safeDisplayData.length - stageMacCount : 0;
+
+  const filteredStageData = isLaptopStageMetric && deviceTypeFilter
+    ? safeDisplayData.filter((l) => {
+        const mac = isMacModel(l["Manufacturer Model"] || l.ManufacturerModel);
+        return deviceTypeFilter === "mac" ? mac : !mac;
+      })
+    : safeDisplayData;
+
   const renderTableRows = () => {
     let dataToDisplay = displayMetricType === "learningAnalytics"
       ? (learningTab === 1 ? schoolWiseSummary : filteredLearningData)
-      : safeDisplayData;
+      : (isLaptopStageMetric ? filteredStageData : safeDisplayData);
     
     if (displayMetricType === "activeBeneficiaries") {
       dataToDisplay = activeTab === 0 ? (Array.isArray(userData) ? userData : []) : (Array.isArray(preData) ? preData : []);
@@ -1573,6 +1517,112 @@ const TableView = ({
         ));
     }
   };
+
+  const handleExportCurrentTableCsv = () => {
+    const filename = toCsvFilename(getTableTitle(), displayMetricType || "export");
+
+    if (displayMetricType === "pickupRequests") {
+      downloadCsv(
+        filename,
+        ["Pickup ID", "Donor Company", "POC Name", "Contact", "Laptops", "Location", "Pickup By", "Status"],
+        safeDisplayData.map((row) => [
+          row["Pickup ID"] || "",
+          row["Donor Company"] || "",
+          row["POC Name"] || "",
+          row["POC Contact"] || "",
+          row["Number of Laptops"] ?? 0,
+          row["Pickup Location"] || "",
+          row["Pickup By"] || "",
+          row["Status"] || "Pending",
+        ])
+      );
+      return;
+    }
+
+    if (displayMetricType === "ngoPartners") {
+      downloadCsv(
+        filename,
+        ["NGO Name", "Location", "Status", "Contact Person", "Email", "Phone"],
+        safeDisplayData.map((partner) => [
+          partner.organizationName || partner.name || "",
+          partner.location || partner.Location || "",
+          partner.Status || partner.status || "",
+          partner.contactPerson || partner.ContactPerson || "",
+          partner.email || partner.Email || "",
+          partner.phone || partner.Phone || "",
+        ])
+      );
+      return;
+    }
+
+    if (displayMetricType === "ngosServed") {
+      downloadCsv(
+        filename,
+        ["NGO Name", "Location", "Status", "Laptops", "Beneficiaries", "Last Delivery"],
+        safeDisplayData.map((partner) => [
+          partner.organizationName || partner.name || "",
+          partner.location || partner.Location || "",
+          partner.Status || partner.status || "",
+          partner.laptopCount ?? partner.laptops ?? 0,
+          partner.beneficiaries ?? 0,
+          partner.lastDelivery || "N/A",
+        ])
+      );
+      return;
+    }
+
+    if (displayMetricType === "activeBeneficiaries") {
+      if (activeTab === 0) {
+        downloadCsv(
+          toCsvFilename(`${getTableTitle()}_one_to_one`, "beneficiaries"),
+          ["Beneficiary Name", "NGO", "Email", "Phone", "Status"],
+          (Array.isArray(userData) ? userData : []).map((u) => [
+            u?.Name || u?.name || "",
+            u?.Ngo || u?.ngo || u?.NGO || "",
+            u?.Email || u?.email || "",
+            u?.Phone || u?.phone || "",
+            u?.Status || u?.status || "Active",
+          ])
+        );
+      } else {
+        downloadCsv(
+          toCsvFilename(`${getTableTitle()}_one_to_many`, "beneficiaries"),
+          ["NGO ID", "NGO Name", "Number of Students", "Status", "Date"],
+          (Array.isArray(preData) ? preData : []).map((p) => [
+            p?.NgoId || p?.ngoId || p?.["NGO Id"] || "",
+            p?.NgoName || p?.ngoName || p?.["NGO Name"] || "",
+            p?.["Number of student"] || p?.["Number of Student"] || p?.numberOfStudents || 0,
+            p?.Status || p?.status || "Active",
+            p?.Date || p?.date || "",
+          ])
+        );
+      }
+      return;
+    }
+
+    downloadCsv(
+      filename,
+      ["Laptop ID", "Manufacturer Model", "Device Type", "Status", "Working", "Donor Company", "Allocated To"],
+      (isLaptopStageMetric ? filteredStageData : safeDisplayData).map((laptop) => {
+        const model = laptop["Manufacturer Model"] || laptop.ManufacturerModel || "";
+        return [
+          laptop.ID || laptop.id || "",
+          model,
+          isMacModel(model) ? "Mac" : "Windows",
+          laptop.Status || laptop.status || "",
+          formatWorkingStatus(laptop.Working),
+          laptop["Donor Company Name"] || "",
+          laptop["Allocated To"] || "",
+        ];
+      })
+    );
+  };
+
+  const currentExportCount =
+    displayMetricType === "activeBeneficiaries"
+      ? (activeTab === 0 ? (Array.isArray(userData) ? userData.length : 0) : (Array.isArray(preData) ? preData.length : 0))
+      : (isLaptopStageMetric ? filteredStageData.length : safeDisplayData.length);
+
   return (
     <Box sx={{ p: 3, pb: 10 }}>
       {/* Header with Back Button and Date Filters */}
@@ -1600,6 +1650,41 @@ const TableView = ({
             )}
           </Box>
         </Box>
+
+        {displayMetricType !== "learningAnalytics" && (isLaptopStageMetric || currentExportCount > 0) && (
+          <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
+            {isLaptopStageMetric && (
+              <TextField
+                select
+                label="Device Type"
+                value={deviceTypeFilter}
+                onChange={(e) => {
+                  setDeviceTypeFilter(e.target.value);
+                  setPage(0);
+                }}
+                size="small"
+                sx={{ minWidth: 145 }}
+                SelectProps={{ native: true }}
+                InputLabelProps={{ shrink: true }}
+              >
+                <option value="">All Devices</option>
+                <option value="mac">Mac</option>
+                <option value="windows">Windows</option>
+              </TextField>
+            )}
+            {currentExportCount > 0 && (
+              <Button
+                variant="contained"
+                startIcon={<Download size={16} />}
+                onClick={handleExportCurrentTableCsv}
+                size="medium"
+                sx={{ textTransform: 'none' }}
+              >
+                Download CSV
+              </Button>
+            )}
+          </Box>
+        )}
 
         {displayMetricType === "learningAnalytics" && (
           <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -1787,7 +1872,7 @@ const TableView = ({
             </Box>
           )}
 
-          <Box sx={{ mb: 2 }}>
+          <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
             <Typography variant="body2" color="text.secondary">
               {displayMetricType === "learningAnalytics" && learningTab === 1 ? "Total Schools: " : "Total Records: "}
               {
@@ -1795,9 +1880,67 @@ const TableView = ({
                   ? (activeTab === 0 ? userData.length : preData.length)
                   : displayMetricType === "learningAnalytics"
                     ? (learningTab === 1 ? schoolWiseSummary.length : filteredLearningData.length)
-                    : displayData?.length || 0
+                    : (isLaptopStageMetric ? filteredStageData.length : (displayData?.length || 0))
               }
             </Typography>
+            {isLaptopStageMetric && safeDisplayData.length > 0 && (
+              <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
+                <Chip
+                  size="small"
+                  label={`All: ${safeDisplayData.length.toLocaleString('en-IN')}`}
+                  onClick={() => {
+                    setDeviceTypeFilter('');
+                    setPage(0);
+                  }}
+                  sx={{
+                    height: 24,
+                    fontSize: '0.72rem',
+                    fontWeight: 600,
+                    borderRadius: '6px',
+                    cursor: 'pointer',
+                    bgcolor: deviceTypeFilter === '' ? '#2E7D32' : '#F0FDF4',
+                    color: deviceTypeFilter === '' ? '#FFFFFF' : '#166534',
+                    border: '1px solid #BBF7D0',
+                  }}
+                />
+                <Chip
+                  size="small"
+                  label={`Mac: ${stageMacCount.toLocaleString('en-IN')}`}
+                  onClick={() => {
+                    setDeviceTypeFilter((prev) => (prev === 'mac' ? '' : 'mac'));
+                    setPage(0);
+                  }}
+                  sx={{
+                    height: 24,
+                    fontSize: '0.72rem',
+                    fontWeight: 600,
+                    borderRadius: '6px',
+                    cursor: 'pointer',
+                    bgcolor: deviceTypeFilter === 'mac' ? '#1F2937' : '#F3F4F6',
+                    color: deviceTypeFilter === 'mac' ? '#FFFFFF' : '#1F2937',
+                    border: '1px solid #D1D5DB',
+                  }}
+                />
+                <Chip
+                  size="small"
+                  label={`Win: ${stageWindowsCount.toLocaleString('en-IN')}`}
+                  onClick={() => {
+                    setDeviceTypeFilter((prev) => (prev === 'windows' ? '' : 'windows'));
+                    setPage(0);
+                  }}
+                  sx={{
+                    height: 24,
+                    fontSize: '0.72rem',
+                    fontWeight: 600,
+                    borderRadius: '6px',
+                    cursor: 'pointer',
+                    bgcolor: deviceTypeFilter === 'windows' ? '#1E40AF' : '#EEF2FF',
+                    color: deviceTypeFilter === 'windows' ? '#FFFFFF' : '#1E40AF',
+                    border: '1px solid #BFDBFE',
+                  }}
+                />
+              </Box>
+            )}
           </Box>
 
           <Table size="small" sx={{ border: '1px solid #e0e0e0', borderRadius: 1 }}>
@@ -1809,7 +1952,7 @@ const TableView = ({
             <TableBody>
               {(displayMetricType === "activeBeneficiaries" ? 
                 (activeTab === 0 ? (Array.isArray(userData) ? userData.length : 0) : (Array.isArray(preData) ? preData.length : 0)) : 
-                 (displayMetricType === "learningAnalytics" ? (learningTab === 1 ? schoolWiseSummary.length : filteredLearningData.length) : safeDisplayData.length)) > 0 ? (
+                 (displayMetricType === "learningAnalytics" ? (learningTab === 1 ? schoolWiseSummary.length : filteredLearningData.length) : (isLaptopStageMetric ? filteredStageData.length : safeDisplayData.length))) > 0 ? (
                 renderTableRows()
               ) : (
                 <TableRow>
@@ -1836,7 +1979,7 @@ const TableView = ({
               if (displayMetricType === "learningAnalytics") {
                 return learningTab === 1 ? schoolWiseSummary.length : filteredLearningData.length;
               }
-              return safeDisplayData.length;
+              return isLaptopStageMetric ? filteredStageData.length : safeDisplayData.length;
             })()}
             page={page}
             onPageChange={handlePageChange}

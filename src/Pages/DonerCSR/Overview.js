@@ -53,6 +53,7 @@ import {
 import OverviewHeader from "./OverviewHeader";
 import AfeTracker from "./AfeTracker";
 import DateFilterInput from "./DateFilterInput";
+import { downloadCsv, toCsvFilename } from "./csvExport";
 
 const Overview = () => {
   const { donorName } = useParams();
@@ -153,18 +154,20 @@ const Overview = () => {
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
   };
-  const handleMetricClick = (metricType) => {
+  const handleMetricClick = (metricType, deviceType = "") => {
+    const devParam = deviceType ? `&deviceType=${encodeURIComponent(deviceType)}` : "";
     if (selectedOrganization) {
-      navigate(`/donorcsr/${selectedOrganization}/table-view?metric=${metricType}`);
+      navigate(`/donorcsr/${selectedOrganization}/table-view?metric=${metricType}${devParam}`);
     } else {
-      navigate(`/donorcsr/table-view?metric=${metricType}`);
+      navigate(`/donorcsr/table-view?metric=${metricType}${devParam}`);
     }
   };
-  const handlePipelineStepClick = (stepType) => {
+  const handlePipelineStepClick = (stepType, deviceType = "") => {
+    const devParam = deviceType ? `&deviceType=${encodeURIComponent(deviceType)}` : "";
     if (selectedOrganization) {
-      navigate(`/donorcsr/${selectedOrganization}/table-view?metric=${stepType}`);
+      navigate(`/donorcsr/${selectedOrganization}/table-view?metric=${stepType}${devParam}`);
     } else {
-      navigate(`/donorcsr/table-view?metric=${stepType}`);
+      navigate(`/donorcsr/table-view?metric=${stepType}${devParam}`);
     }
   };
 
@@ -245,6 +248,17 @@ const Overview = () => {
           data = await statsRes.json();
           if (rmsRes && rmsRes.ok) {
             rmsOverview = await rmsRes.json().catch(() => null);
+            if (rmsOverview) {
+              try {
+                localStorage.setItem("_SamaRmsOverview_", JSON.stringify(rmsOverview));
+              } catch (_) {}
+            }
+          }
+          if (!rmsOverview) {
+            try {
+              const cachedRms = localStorage.getItem("_SamaRmsOverview_");
+              if (cachedRms) rmsOverview = JSON.parse(cachedRms);
+            } catch (_) {}
           }
         } catch (fetchErr) {
           if (apiBase !== "https://sama-api.thesama.in") {
@@ -256,6 +270,11 @@ const Overview = () => {
             data = await fallbackRes.json();
             if (rmsRes && rmsRes.ok) {
               rmsOverview = await rmsRes.json().catch(() => null);
+              if (rmsOverview) {
+                try {
+                  localStorage.setItem("_SamaRmsOverview_", JSON.stringify(rmsOverview));
+                } catch (_) {}
+              }
             }
           } else {
             throw fetchErr;
@@ -277,7 +296,8 @@ const Overview = () => {
           };
 
           // Option C: True live RMS usage (active in last 7 days from rms-api.thesama.in)
-          let liveActiveUsage = basePipeline.activeUsage || 0;
+          // Never fall back to distributed_total (18,100), so Active Usage always reflects RMS.
+          let liveActiveUsage = 0;
           if (rmsOverview && rmsOverview.metrics) {
             if (!selectedOrganization && typeof rmsOverview.metrics.active_last_7_days === "number") {
               liveActiveUsage = rmsOverview.metrics.active_last_7_days;
@@ -314,6 +334,7 @@ const Overview = () => {
               ...basePipeline,
               activeUsage: liveActiveUsage,
             },
+            pipelineOs: data.pipelineOs || {},
             recentActivities: data.recentActivities || []
           });
 
@@ -547,7 +568,61 @@ const Overview = () => {
 
 
 
-  const MetricCard = ({ title, value, subtitle, growth, icon: Icon, onClick }) => (
+  const renderOsPills = (osObj, onSelectDevice, centered = false) => {
+    if (!osObj || (osObj.mac || 0) + (osObj.windows || 0) === 0) return null;
+    const pillSx = {
+      height: 22,
+      fontSize: "0.7rem",
+      fontWeight: 600,
+      borderRadius: "6px",
+      cursor: "pointer",
+      "& .MuiChip-label": { px: 1 },
+    };
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          gap: 0.75,
+          flexWrap: "wrap",
+          justifyContent: centered ? "center" : "flex-start",
+          mt: 0.75,
+        }}
+      >
+        <Chip
+          size="small"
+          label={`Mac: ${(osObj.mac || 0).toLocaleString('en-IN')}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectDevice?.("mac");
+          }}
+          sx={{
+            ...pillSx,
+            bgcolor: "#F3F4F6",
+            color: "#1F2937",
+            border: "1px solid #E5E7EB",
+            "&:hover": { bgcolor: "#E5E7EB" },
+          }}
+        />
+        <Chip
+          size="small"
+          label={`Win: ${(osObj.windows || 0).toLocaleString('en-IN')}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectDevice?.("windows");
+          }}
+          sx={{
+            ...pillSx,
+            bgcolor: "#EEF2FF",
+            color: "#1E40AF",
+            border: "1px solid #DBEAFE",
+            "&:hover": { bgcolor: "#DBEAFE" },
+          }}
+        />
+      </Box>
+    );
+  };
+
+  const MetricCard = ({ title, value, subtitle, growth, osData, onSelectDevice, icon: Icon, onClick }) => (
     <Card sx={{
       height: '100%',
       minHeight: 140,
@@ -571,6 +646,7 @@ const Overview = () => {
         <Typography variant="body2" sx={{ fontSize: 12, color: '#666', mb: 0.5 }}>
           {subtitle}
         </Typography>
+        {renderOsPills(osData, onSelectDevice, false)}
         {growth && (
           <Typography variant="body2" sx={{ fontSize: 12, color: '#4caf50' }}>
             {growth}
@@ -1037,6 +1113,8 @@ const Overview = () => {
                   value={totalLaptops.toLocaleString('en-IN')}
                   // subtitle="Lifetime donations from corporates"
                   subtitle={selectedOrganization ? `From ${selectedOrganization}` : "Lifetime donations from corporates"}
+                  osData={stats.pipelineOs?.totalLaptops}
+                  onSelectDevice={(dev) => handleMetricClick("totalLaptops", dev)}
                   // growth="+15.2% from last month"
                   icon={Package}
                   onClick={() => handleMetricClick("totalLaptops")}
@@ -1047,6 +1125,8 @@ const Overview = () => {
                   title="Successfully Refurbished"
                   value={refurbishedCount.toLocaleString('en-IN')}
                   subtitle="Refurbished & quality checked"
+                  osData={stats.pipelineOs?.refurbishedCount}
+                  onSelectDevice={(dev) => handleMetricClick("successfullyRefurbished", dev)}
                   icon={CheckCircle}
                   onClick={() => handleMetricClick("successfullyRefurbished")}
                 />
@@ -1147,6 +1227,7 @@ const Overview = () => {
                       title: "In Transit",
                       subtitle: "Pickup in progress",
                       count: `${stats.pipeline.inTransit} laptops`,
+                      osData: stats.pipelineOs?.inTransit,
                       bgColor: "#fff3e0",
                       iconColor: "#f57c00",
                       stepType: "inTransit"
@@ -1156,6 +1237,7 @@ const Overview = () => {
                       title: "Laptop Received",
                       subtitle: "Initial check-in",
                       count: `${stats.pipeline.received} laptops`,
+                      osData: stats.pipelineOs?.received,
                       bgColor: "#e8f5e8",
                       iconColor: "#388e3c",
                       stepType: "received"
@@ -1165,6 +1247,7 @@ const Overview = () => {
                       title: "Refurbishment & Testing",
                       subtitle: "Under refurbishment & testing",
                       count: `${stats.pipeline.refurbishmentStarted} laptops`,
+                      osData: stats.pipelineOs?.refurbishmentStarted,
                       bgColor: "#e8f5e8",
                       iconColor: "#388e3c",
                       stepType: "refurbishmentStarted"
@@ -1175,6 +1258,7 @@ const Overview = () => {
                       title: "Not Working",
                       subtitle: "Failed initial health check",
                       count: `${stats.pipeline.notWorking} laptops`,
+                      osData: stats.pipelineOs?.notWorking,
                       bgColor: "#ffebee",
                       iconColor: "#d32f2f",
                       stepType: "notWorking"
@@ -1184,6 +1268,7 @@ const Overview = () => {
                       title: "QC Check",
                       subtitle: "Quality check in progress",
                       count: `${stats.pipeline.qcCheck ?? 0} laptops`,
+                      osData: stats.pipelineOs?.qcCheck,
                       bgColor: "#e0f7fa",
                       iconColor: "#0097a7",
                       stepType: "qcCheck"
@@ -1193,6 +1278,7 @@ const Overview = () => {
                       title: "Allocated",
                       subtitle: "Allocated for dispatch",
                       count: `${stats.pipeline.allocated ?? 0} laptops`,
+                      osData: stats.pipelineOs?.allocated,
                       bgColor: "#f3e5f5",
                       iconColor: "#7b1fa2",
                       stepType: "allocated"
@@ -1202,6 +1288,7 @@ const Overview = () => {
                       title: "Distributed",
                       subtitle: "Delivered to NGO",
                       count: `${stats.pipeline.distributed} laptops`,
+                      osData: stats.pipelineOs?.distributed,
                       bgColor: "#e8f5e9",
                       iconColor: "#2e7d32",
                       stepType: "distributed"
@@ -1404,10 +1491,6 @@ const Overview = () => {
                             {/* Expanded Laptop Data Table */}
                             {expandedCard === partner.id && activeType === "laptops" && (
                               <Box mt={3} onClick={(e) => e.stopPropagation()}>
-                                <Typography variant="h6" gutterBottom sx={{ fontSize: '1rem', fontWeight: 600 }}>
-                                  {partner.name} - Laptop Data
-                                </Typography>
-
                                 {(() => {
                                   // apply selectedOrganization filter to the partner's laptopDetails when a donor is selected
                                   const displayedLaptopDetails = selectedOrganization
@@ -1419,6 +1502,49 @@ const Overview = () => {
 
                                   return (
                                     <>
+                                      <Box display="flex" justifyContent="space-between" alignItems="center" mb={1.5} flexWrap="wrap" gap={1}>
+                                        <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
+                                          {partner.name} - Laptop Data
+                                        </Typography>
+                                        {displayedLaptopDetails.length > 0 && (
+                                          <Button
+                                            size="small"
+                                            variant="outlined"
+                                            startIcon={<Download size={14} />}
+                                            onClick={() =>
+                                              downloadCsv(
+                                                toCsvFilename(`${partner.name}_laptops`, "ngo_laptops"),
+                                                ["NGO Name", "Laptop ID", "Manufacturer Model", "Device Type", "Status", "Working", "Donor Company"],
+                                                displayedLaptopDetails.map((l) => {
+                                                  const model = l["Manufacturer Model"] || "";
+                                                  const isMac = /(mac|apple)/i.test(model);
+                                                  return [
+                                                    partner.name,
+                                                    l.ID || "",
+                                                    model,
+                                                    isMac ? "Mac" : "Windows",
+                                                    l.Status || "",
+                                                    l.Working || "",
+                                                    l["Donor Company Name"] || "",
+                                                  ];
+                                                })
+                                              )
+                                            }
+                                            sx={{
+                                              textTransform: "none",
+                                              fontSize: "0.75rem",
+                                              fontWeight: 500,
+                                              borderRadius: "8px",
+                                              minHeight: 28,
+                                              py: 0.35,
+                                              px: 1.5,
+                                              lineHeight: 1.4,
+                                            }}
+                                          >
+                                            Download CSV
+                                          </Button>
+                                        )}
+                                      </Box>
                                       <Table size="small" sx={{ border: '1px solid #e0e0e0', borderRadius: 1 }}>
                                         <TableHead>
                                           <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
