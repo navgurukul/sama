@@ -480,7 +480,10 @@ const TableView = ({
         case "distributed":
         case "activeUsage":
         case "successRate": {
-          const publicBase = resolveApiUrl(process.env.REACT_APP_API_BASE_URL, "api/public/donor-laptops");
+          const baseOrigin = (process.env.REACT_APP_API_BASE_URL || "").replace(/\/+$/, "");
+          const publicBase = baseOrigin
+            ? `${baseOrigin}/api/public/donor-laptops`
+            : resolveApiUrl(undefined, "api/public/donor-laptops");
           const q = new URLSearchParams({ metric });
           if (donorName) q.set("orgName", donorName);
           apiUrl = `${publicBase}?${q.toString()}`;
