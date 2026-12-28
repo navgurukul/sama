@@ -94,158 +94,46 @@ const TableView = ({
   const filterDataByActivity = async (metricType, activity) => {
     setIsLoading(true);
     try {
-      let apiUrl = '';
-      let data = [];
+      const baseOrigin = (process.env.REACT_APP_API_BASE_URL || "").replace(/\/+$/, "");
+      const publicBase = baseOrigin
+        ? `${baseOrigin}/api/public/donor-laptops`
+        : resolveApiUrl(undefined, "api/public/donor-laptops");
 
-      // Determine which API to call based on activity type
-      if (activity.status === "Pickup Request") {
-        apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=pickupget`;
-      } else {
-        apiUrl = `${process.env.REACT_APP_LaptopAndBeneficiaryDetailsApi}?type=getLaptopData`;
-      }
-
-      const res = await fetch(apiUrl);
-      let responseData = await res.json();
-
-      // Handle different response structures
-      if (responseData && responseData.status === "success" && Array.isArray(responseData.data)) {
-        data = responseData.data;
-      } else if (Array.isArray(responseData)) {
-        data = responseData;
-      } else if (responseData && Array.isArray(responseData.data)) {
-        data = responseData.data;
-      } else {
-        data = [];
-      }
-      // Filter data based on specific activity criteria
-      let filteredData = [];
-
-      switch (activity.status) {
-        case "Pickup Request":
-          if (activity.id) {
-            const targetId = String(activity.id).trim().toLowerCase();
-            const byId = data.filter(
-              (pickup) => String(pickup["Pickup ID"] || "").trim().toLowerCase() === targetId
-            );
-            if (byId.length > 0) {
-              filteredData = byId;
-              break;
-            }
-          }
-          filteredData = data.filter(pickup => {
-            const matches =
-              String(pickup["Donor Company"] || "").trim().toLowerCase() ===
-              String(activity.allocatedTo || "").trim().toLowerCase();
-            return matches;
-          });
-          break;
-
-        case "Distributed":
-        case "Allocated":
-          filteredData = data.filter(laptop => {
-            const status = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            const actStatus = (activity.status || "").trim().toLowerCase().replace(/_/g, " ");
-            const statusMatch =
-              actStatus === "distributed"
-                ? (status === "distributed" || status === "distribution")
-                : status === actStatus;
-            const allocatedMatch =
-              String(laptop["Allocated To"] || "").trim().toLowerCase() ===
-              String(activity.allocatedTo || "").trim().toLowerCase();
-            return statusMatch && allocatedMatch;
-          });
-          break;
-
-        case "Laptop Received":
-        case "Laptop Refurbished":
-        case "To Be Dispatch":
-        case "Refurbishment Started":
-        case "Not Working":
-        case "In Transit":
-          filteredData = data.filter(laptop => {
-            const status = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            const actStatus = (activity.status || "").trim().toLowerCase().replace(/_/g, " ");
-            // Map legacy to new db status for activity
-            if (actStatus === "laptop received" && (status === "laptop received")) return true;
-            if (actStatus === "laptop refurbished" && (status === "laptop refurbished" || status === "qc check")) return true;
-            if (actStatus === "refurbishment started" && (status === "refurbishment started" || status === "refurbishment testing")) return true;
-            if (actStatus === "not working" && (status === "not working")) return true;
-            if (actStatus === "in transit" && (status === "in transit")) return true;
-            if (status === actStatus) return true;
-            return false;
-          });
-          break;
-
-        default:
-          filteredData = data.filter(laptop => {
-            const status = (laptop.Status || "").trim().toLowerCase().replace(/_/g, " ");
-            const actStatus = (activity.status || "").trim().toLowerCase().replace(/_/g, " ");
-            if (actStatus === "distributed" && (status === "distributed" || status === "distribution")) return true;
-            return status === actStatus;
-          });
-      }
-
-      // Apply time-based filtering to match recent activity timeframe (last 24 hours)
-      if (activity.status !== "Pickup Request") {
-        const now = new Date();
-
-        filteredData = filteredData.filter(item => {
-          if (!item["Last Updated On"] && !item["Date Committed"]) {
-            return true;
-          }
-
-          let itemDate;
-          if (activity.status === "In Transit") {
-            itemDate = parseDateUniversal(item["Date Committed"]);
-          } else {
-            itemDate = parseDateUniversal(item["Last Updated On"]);
-          }
-
-          if (!itemDate) {
-            return true;
-          }
-
-          const hoursDiff = (now - itemDate) / (1000 * 60 * 60);
-          const within24Hours = hoursDiff <= 24 ;
-          return within24Hours;
-        });
-      } else {
-        // For pickup requests, filter by date
-        const now = new Date();
-
-        filteredData = filteredData.filter(item => {
-          if (!item["Current Date & Time"]) {
-            return true;
-          }
-          const itemDate = parseDateUniversal(item["Current Date & Time"]);
-          if (!itemDate) {
-            return true;
-          }
-          const hoursDiff = (now - itemDate) / (1000 * 60 * 60);
-          const within24Hours = hoursDiff <= 24;
-         
-          return within24Hours;
-        });
-      }
-      // Match the exact team member who performed the activity (if specified)
+      const q = new URLSearchParams({
+        metric: metricType || "totalLaptops",
+        recentHours: "24",
+      });
+      if (donorName) q.set("orgName", donorName);
       if (activity.updatedBy && activity.updatedBy !== "System" && activity.status !== "Pickup Request") {
-        const targetUpdater = String(activity.updatedBy).trim().toLowerCase();
-        filteredData = filteredData.filter(item =>
-          String(item["Last Updated By"] || "").trim().toLowerCase() === targetUpdater
-        );
+        q.set("updatedBy", activity.updatedBy);
       }
-      // Apply donor filter if applicable
-      if (donorName) {
-        filteredData = filteredData.filter(item => {
-          const donorMatch = String(item["Donor Company Name"] || item["Donor Company"] || "").trim().toLowerCase() === donorName.toLowerCase();
-          return donorMatch;
-        });
+      if (activity.allocatedTo) {
+        q.set("allocatedTo", activity.allocatedTo);
       }
 
-      // Limit to the count shown in recent activity (if available)
+      const res = await fetch(`${publicBase}?${q.toString()}`);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const responseData = await res.json();
+      let filteredData = Array.isArray(responseData)
+        ? responseData
+        : (Array.isArray(responseData?.data) ? responseData.data : []);
+
+      if (activity.status === "Pickup Request" && activity.id) {
+        const targetId = String(activity.id).trim().toLowerCase();
+        const byId = filteredData.filter(
+          (pickup) => String(pickup["Pickup ID"] || "").trim().toLowerCase() === targetId
+        );
+        if (byId.length > 0) {
+          filteredData = byId;
+        }
+      }
+
       if (activity.count && filteredData.length > activity.count) {
         filteredData = filteredData.slice(0, activity.count);
       }
+
       setStandaloneData(filteredData);
     } catch (error) {
       console.error('❌ Error filtering activity data:', error);
@@ -1095,6 +983,8 @@ const TableView = ({
 
       case "totalLaptops":
       case "refurbished":
+      case "laptopRefurbished":
+      case "laptoprefurbished":
       case "successfullyRefurbished":
       case "notWorking":
       case "notworking":
@@ -1107,6 +997,7 @@ const TableView = ({
       case "qcCheck":
       case "qccheck":
       case "toBeDispatch":
+      case "tobedispatch":
       case "allocated":
       case "distributed":
       case "activeUsage":
@@ -1426,6 +1317,8 @@ const TableView = ({
 
       case "totalLaptops":
       case "refurbished":
+      case "laptopRefurbished":
+      case "laptoprefurbished":
       case "successfullyRefurbished":
       case "notWorking":
       case "notworking":
@@ -1438,6 +1331,7 @@ const TableView = ({
       case "qcCheck":
       case "qccheck":
       case "toBeDispatch":
+      case "tobedispatch":
       case "allocated":
       case "distributed":
       case "activeUsage":
